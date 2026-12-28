@@ -58,7 +58,7 @@ Tailwind v4, Vitest + React Testing Library.
 
 ## Task 1: Menú, listado y borrado
 
-- [ ] **Step 1: Crear la rama**
+- [x] **Step 1: Crear la rama**
 
 ```bash
 git checkout develop && git pull && git checkout -b feature/026-subcategorias-task1
@@ -66,7 +66,7 @@ git checkout develop && git pull && git checkout -b feature/026-subcategorias-ta
 
 ### 1A. Servicio y caché
 
-- [ ] **Step 2: Escribir el test del servicio**
+- [x] **Step 2: Escribir el test del servicio**
 
 `src/frontend-web/tests/unit/categoryService.test.ts`:
 
@@ -101,12 +101,12 @@ describe('categoryService', () => {
 })
 ```
 
-- [ ] **Step 3: Verificar que falla**
+- [x] **Step 3: Verificar que falla**
 
 Run: `npm run test -- categoryService`
 Expected: FAIL, no se resuelve `@/services/categoryService`.
 
-- [ ] **Step 4: Crear el servicio y conectar `useCategories`**
+- [x] **Step 4: Crear el servicio y conectar `useCategories`**
 
 `src/frontend-web/src/services/categoryService.ts`:
 
@@ -159,12 +159,12 @@ export function useCategories() {
 }
 ```
 
-- [ ] **Step 5: Verificar que pasa**
+- [x] **Step 5: Verificar que pasa**
 
 Run: `npm run test -- categoryService expensesPage`
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/frontend-web
@@ -173,7 +173,7 @@ git commit -m "refactor: extraer categoryService y categoryKeys"
 
 ### 1B. Filas de la tabla
 
-- [ ] **Step 7: Escribir el test**
+- [x] **Step 7: Escribir el test**
 
 `src/frontend-web/tests/unit/subCategoryRows.test.ts`:
 
@@ -225,12 +225,12 @@ describe('toSubCategoryRows', () => {
 })
 ```
 
-- [ ] **Step 8: Verificar que falla**
+- [x] **Step 8: Verificar que falla**
 
 Run: `npm run test -- subCategoryRows`
 Expected: FAIL, no se resuelve `@/lib/finance/subCategoryRows`.
 
-- [ ] **Step 9: Implementar la función**
+- [x] **Step 9: Implementar la función**
 
 `src/frontend-web/src/lib/finance/subCategoryRows.ts`:
 
@@ -267,7 +267,7 @@ export function toSubCategoryRows(
 }
 ```
 
-- [ ] **Step 10: Verificar que pasa y hacer commit**
+- [x] **Step 10: Verificar que pasa y hacer commit**
 
 Run: `npm run test -- subCategoryRows`
 Expected: PASS (4 tests).
@@ -279,7 +279,7 @@ git commit -m "feat: aplanar y filtrar subcategorías para el listado"
 
 ### 1C. Mutación de borrado
 
-- [ ] **Step 11: Escribir el test**
+- [x] **Step 11: Escribir el test**
 
 `src/frontend-web/tests/unit/useSubCategoryMutations.test.tsx`:
 
@@ -348,12 +348,12 @@ describe('useDeleteSubCategory', () => {
 })
 ```
 
-- [ ] **Step 12: Verificar que falla**
+- [x] **Step 12: Verificar que falla**
 
 Run: `npm run test -- useSubCategoryMutations`
 Expected: FAIL, no se resuelve `@/hooks/useSubCategoryMutations`.
 
-- [ ] **Step 13: Implementar el hook**
+- [x] **Step 13: Implementar el hook**
 
 `src/frontend-web/src/hooks/useSubCategoryMutations.ts`:
 
@@ -384,7 +384,7 @@ export function useDeleteSubCategory() {
 }
 ```
 
-- [ ] **Step 14: Verificar que pasa y hacer commit**
+- [x] **Step 14: Verificar que pasa y hacer commit**
 
 Run: `npm run test -- useSubCategoryMutations`
 Expected: PASS (3 tests).
@@ -396,7 +396,7 @@ git commit -m "feat: añadir mutación de borrado de subcategorías"
 
 ### 1D. Pantalla y modal de borrado
 
-- [ ] **Step 15: Escribir el test de la página**
+- [x] **Step 15: Escribir el test de la página**
 
 `src/frontend-web/tests/unit/subCategoriesPage.test.tsx`:
 
@@ -536,12 +536,12 @@ describe('SubCategoriesPage — borrado', () => {
 })
 ```
 
-- [ ] **Step 16: Verificar que falla**
+- [x] **Step 16: Verificar que falla**
 
 Run: `npm run test -- subCategoriesPage`
 Expected: FAIL, no se resuelve `@/app/(private)/subcategories/page`.
 
-- [ ] **Step 17: Crear el modal de borrado**
+- [x] **Step 17: Crear el modal de borrado**
 
 `src/frontend-web/src/components/subcategories/delete-subcategory-modal.tsx`:
 
@@ -609,7 +609,7 @@ export function DeleteSubCategoryModal({
 }
 ```
 
-- [ ] **Step 18: Crear la página**
+- [x] **Step 18: Crear la página**
 
 `src/frontend-web/src/app/(private)/subcategories/page.tsx`:
 
@@ -769,7 +769,7 @@ export default function SubCategoriesPage() {
 }
 ```
 
-- [ ] **Step 19: Verificar que pasa y hacer commit**
+- [x] **Step 19: Verificar que pasa y hacer commit**
 
 Run: `npm run test -- subCategoriesPage`
 Expected: PASS (7 tests).
@@ -781,7 +781,7 @@ git commit -m "feat: añadir pantalla de subcategorías con borrado"
 
 ### 1E. Opción de menú
 
-- [ ] **Step 20: Añadir el test**
+- [x] **Step 20: Añadir el test**
 
 `src/frontend-web/tests/unit/profileDropdown.test.tsx`:
 
@@ -802,12 +802,12 @@ git commit -m "feat: añadir pantalla de subcategorías con borrado"
      render(<ProfileDropdown />)
 ```
 
-- [ ] **Step 21: Verificar que falla**
+- [x] **Step 21: Verificar que falla**
 
 Run: `npm run test -- profileDropdown`
 Expected: FAIL, la segunda opción es "Contacto" en lugar de "Subcategorías".
 
-- [ ] **Step 22: Añadir la opción**
+- [x] **Step 22: Añadir la opción**
 
 `src/frontend-web/src/components/auth/profile-dropdown.tsx`:
 
@@ -831,7 +831,7 @@ Expected: FAIL, la segunda opción es "Contacto" en lugar de "Subcategorías".
            <MessageSquare className="mr-2 h-4 w-4" aria-hidden="true" />
 ```
 
-- [ ] **Step 23: Verificar que pasa y hacer commit**
+- [x] **Step 23: Verificar que pasa y hacer commit**
 
 Run: `npm run test -- profileDropdown`
 Expected: PASS.
@@ -843,7 +843,7 @@ git commit -m "feat: enlazar subcategorías desde el menú de usuario"
 
 ### 1F. Documentación y cierre
 
-- [ ] **Step 24: Corregir `docs/02-backend-design.md`** (tabla "Categories" de la API)
+- [x] **Step 24: Corregir `docs/02-backend-design.md`** (tabla "Categories" de la API)
 
 ```diff
 -| POST | /api/v1/categories/sub | Crear subcategoría personalizada — EF Core | ⬜ Plan futuro |
@@ -852,15 +852,15 @@ git commit -m "feat: enlazar subcategorías desde el menú de usuario"
 +| DELETE | /api/v1/categories/sub/{id} | Borrado lógico de subcategoría — EF Core | ✅ Plan 022 |
 ```
 
-- [ ] **Step 25: Añadir la entrada de la tarea al final de `docs/diario.md`**, con el mismo formato
+- [x] **Step 25: Añadir la entrada de la tarea al final de `docs/diario.md`**, con el mismo formato
   que las anteriores: Fase, Módulo, Contexto, Actividades, Decisiones, Resultado y Siguiente paso.
 
-- [ ] **Step 26: Verificación completa**
+- [x] **Step 26: Verificación completa**
 
 Run: `npm run typecheck`, `npm run test` y `npm run test:e2e`
 Expected: sin errores de tipos, 292 tests unitarios en verde (275 previos + 17) y E2E en verde.
 
-- [ ] **Step 27: Commit, push y PR a `develop`**
+- [x] **Step 27: Commit, push y PR a `develop`**
 
 ```bash
 git add docs
