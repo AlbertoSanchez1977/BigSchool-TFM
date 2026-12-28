@@ -115,12 +115,12 @@ export default function SubCategoriesPage() {
                       {/* Un nombre admite 100 caracteres: se permite partir línea en móvil. */}
                       <TableCell className="px-4 whitespace-normal">
                         <span className="mr-2 font-medium break-words">{row.name}</span>
-                        {row.isDefault && <Badge variant="secondary">Por defecto</Badge>}
                       </TableCell>
                       <TableCell className="whitespace-normal text-muted-foreground">
                         {MAIN_CATEGORY_LABEL[row.mainCategory]}
                       </TableCell>
                       <TableCell className="text-right">
+                        {row.isDefault && <Badge variant="secondary">Por defecto</Badge>}
                         {!row.isDefault && (
                           <Button
                             variant="ghost"
