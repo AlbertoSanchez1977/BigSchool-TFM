@@ -29,3 +29,7 @@ export const valuationKeys = {
   seriesAll: (companyId: number) => ['valuation-series', companyId] as const,
   series: (companyId: number, period: ValuationPeriod) => ['valuation-series', companyId, period] as const,
 }
+
+export const categoryKeys = {
+  all: ['categories'] as const,
+}
