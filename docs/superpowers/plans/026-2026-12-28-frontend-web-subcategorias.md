@@ -879,7 +879,7 @@ borrarla desde la pantalla. Revisar también en ancho de móvil.
 
 ## Task 2: Alta de subcategoría
 
-- [ ] **Step 1: Crear la rama**
+- [x] **Step 1: Crear la rama**
 
 ```bash
 git checkout develop && git pull && git checkout -b feature/026-subcategorias-task2
@@ -891,7 +891,7 @@ La lista de categorías existe dos veces y el esquema nuevo sería la tercera. S
 patrón de `CURRENCIES`: array `as const` y tipo derivado. Es un refactor sin cambio de comportamiento,
 cubierto por `transactionSchema.test.ts`.
 
-- [ ] **Step 2: Unificar en `MAIN_CATEGORIES`**
+- [x] **Step 2: Unificar en `MAIN_CATEGORIES`**
 
 `src/frontend-web/src/types/enums.ts`:
 
@@ -940,7 +940,7 @@ cubierto por `transactionSchema.test.ts`.
  const CURRENCIES            = ['EUR', 'USD', 'GBP', 'CHF', 'JPY'] as const
 ```
 
-- [ ] **Step 3: Verificar y hacer commit**
+- [x] **Step 3: Verificar y hacer commit**
 
 Run: `npm run typecheck` y `npm run test -- transactionSchema`
 Expected: PASS.
@@ -952,7 +952,7 @@ git commit -m "refactor: unificar la lista de categorías principales"
 
 ### 2B. Servicio y mutación
 
-- [ ] **Step 4: Ampliar los tests**
+- [x] **Step 4: Ampliar los tests**
 
 `src/frontend-web/tests/unit/categoryService.test.ts`:
 
@@ -1025,12 +1025,12 @@ git commit -m "refactor: unificar la lista de categorías principales"
    beforeEach(() => vi.resetAllMocks())
 ```
 
-- [ ] **Step 5: Verificar que fallan**
+- [x] **Step 5: Verificar que fallan**
 
 Run: `npm run test -- categoryService useSubCategoryMutations`
 Expected: FAIL, `createSub` y `useCreateSubCategory` no existen.
 
-- [ ] **Step 6: Implementar tipos, servicio y hook**
+- [x] **Step 6: Implementar tipos, servicio y hook**
 
 `src/frontend-web/src/types/categories.ts`:
 
@@ -1108,7 +1108,7 @@ Expected: FAIL, `createSub` y `useCreateSubCategory` no existen.
    const qc = useQueryClient()
 ```
 
-- [ ] **Step 7: Verificar que pasan y hacer commit**
+- [x] **Step 7: Verificar que pasan y hacer commit**
 
 Run: `npm run test -- categoryService useSubCategoryMutations`
 Expected: PASS (7 tests).
@@ -1120,7 +1120,7 @@ git commit -m "feat: añadir mutación de alta de subcategorías"
 
 ### 2C. Modal de alta
 
-- [ ] **Step 8: Ampliar el test de la página**
+- [x] **Step 8: Ampliar el test de la página**
 
 `src/frontend-web/tests/unit/subCategoriesPage.test.tsx`:
 
@@ -1211,12 +1211,12 @@ git commit -m "feat: añadir mutación de alta de subcategorías"
 +})
 ```
 
-- [ ] **Step 9: Verificar que falla**
+- [x] **Step 9: Verificar que falla**
 
 Run: `npm run test -- subCategoriesPage`
 Expected: FAIL en los 5 tests de "alta": no existe `btn-nueva-subcategoria`.
 
-- [ ] **Step 10: Crear el esquema**
+- [x] **Step 10: Crear el esquema**
 
 `src/frontend-web/src/lib/schemas/subCategory.ts`:
 
@@ -1233,7 +1233,7 @@ export const subCategorySchema = z.object({
 export type SubCategoryFormValues = z.infer<typeof subCategorySchema>
 ```
 
-- [ ] **Step 11: Crear el modal**
+- [x] **Step 11: Crear el modal**
 
 `src/frontend-web/src/components/subcategories/create-subcategory-modal.tsx`:
 
@@ -1346,7 +1346,7 @@ export function CreateSubCategoryModal({
 }
 ```
 
-- [ ] **Step 12: Conectarlo a la página**
+- [x] **Step 12: Conectarlo a la página**
 
 `src/frontend-web/src/app/(private)/subcategories/page.tsx`:
 
@@ -1395,7 +1395,7 @@ export function CreateSubCategoryModal({
          <DeleteSubCategoryModal subCategory={deleting} onClose={() => setDeleting(null)} />
 ```
 
-- [ ] **Step 13: Verificar que pasa y hacer commit**
+- [x] **Step 13: Verificar que pasa y hacer commit**
 
 Run: `npm run test -- subCategoriesPage`
 Expected: PASS (12 tests).
@@ -1407,15 +1407,15 @@ git commit -m "feat: añadir alta de subcategorías"
 
 ### 2D. Cierre
 
-- [ ] **Step 14: Añadir la entrada de la tarea al final de `docs/diario.md`** (mismo formato),
+- [x] **Step 14: Añadir la entrada de la tarea al final de `docs/diario.md`** (mismo formato),
   indicando que el Plan 026 queda completo.
 
-- [ ] **Step 15: Verificación completa**
+- [x] **Step 15: Verificación completa**
 
 Run: `npm run typecheck`, `npm run test` y `npm run test:e2e`
 Expected: sin errores de tipos, 299 tests unitarios en verde (292 + 7) y E2E en verde.
 
-- [ ] **Step 16: Commit, push y PR a `develop`**
+- [x] **Step 16: Commit, push y PR a `develop`**
 
 ```bash
 git add docs

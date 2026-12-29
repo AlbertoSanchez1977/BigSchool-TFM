@@ -1419,3 +1419,29 @@ borrado. El backend no cambia.
 
 **Siguiente paso:**
 - [ ] Task 2 — Alta de subcategoría (Plan 026).
+
+---
+
+## 2026-12-29 — Frontend-Web: Task 2 — Alta de subcategoría (Plan 026)
+
+### Fase: Implementación
+
+**Módulo**: frontend-web (área privada)
+
+**Contexto**: segunda y última tarea del plan 026. La pantalla `/subcategories` ya listaba y borraba;
+faltaba crear. El backend no cambia.
+
+**Actividades realizadas:**
+- La lista de categorías principales queda en un único sitio (`MAIN_CATEGORIES`).
+- `categoryService.createSub`, tipos del POST y hook `useCreateSubCategory`, que invalida `['categories']`.
+- Esquema Zod espejo del validador del backend y modal "Nueva subcategoría"; el 409 se muestra
+  debajo de Nombre.
+- Antes, en la revisión de la Task 1: tabla ajustada para que las 3 columnas quepan en móvil.
+
+**Decisiones / Problemas encontrados:**
+- Código del plan aplicado sin desviaciones.
+
+**Resultado / Estado:**
+- `typecheck` limpio, 299 tests unitarios y 11 E2E en verde.
+
+**Plan 026 completo: 2/2 tareas.** Pendiente la revisión del PR de la Task 2.
