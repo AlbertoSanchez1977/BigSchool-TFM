@@ -101,26 +101,27 @@ export default function SubCategoriesPage() {
           {/* Datos */}
           {!isLoading && !isError && rows.length > 0 && (
             <div className="overflow-hidden rounded-lg border border-border bg-card">
-              <Table>
+              {/* En móvil: letra y márgenes más pequeños para que las 3 columnas quepan sin scroll. */}
+              <Table className="text-xs sm:text-sm">
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="px-4">Nombre</TableHead>
-                    <TableHead>Categoría</TableHead>
-                    <TableHead className="w-12"><span className="sr-only">Acciones</span></TableHead>
+                    <TableHead className="pr-1 pl-3 sm:px-4">Nombre</TableHead>
+                    <TableHead className="px-1 sm:px-2">Categoría</TableHead>
+                    <TableHead className="w-12 pr-3 pl-1 sm:px-2"><span className="sr-only">Acciones</span></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {rows.map((row) => (
                     <TableRow key={row.idSubCategory} data-testid="subcategory-row">
                       {/* Un nombre admite 100 caracteres: se permite partir línea en móvil. */}
-                      <TableCell className="px-4 whitespace-normal">
-                        <span className="mr-2 font-medium break-words">{row.name}</span>
+                      <TableCell className="pr-1 pl-3 whitespace-normal sm:px-4">
+                        <span className="font-medium wrap-anywhere">{row.name}</span>
                       </TableCell>
-                      <TableCell className="whitespace-normal text-muted-foreground">
+                      <TableCell className="px-1 whitespace-normal text-muted-foreground sm:px-2">
                         {MAIN_CATEGORY_LABEL[row.mainCategory]}
                       </TableCell>
-                      <TableCell className="text-right">
-                        {row.isDefault && <Badge variant="secondary">Por defecto</Badge>}
+                      <TableCell className="pr-3 pl-1 text-right sm:px-2">
+                        {row.isDefault && <Badge variant="secondary" className="px-1.5 text-[10px] sm:px-2 sm:text-xs max-[360px]:h-auto max-[360px]:text-center max-[360px]:leading-tight max-[360px]:whitespace-normal">Por defecto</Badge>}
                         {!row.isDefault && (
                           <Button
                             variant="ghost"
