@@ -54,6 +54,15 @@ describe('ProfileDropdown', () => {
     expect(mockPush).toHaveBeenCalledWith('/profile')
   })
 
+  it('navega a /subcategories y la opción va justo debajo de "Editar perfil"', () => {
+    render(<ProfileDropdown />)
+    fireEvent.click(screen.getByRole('button', { name: /alberto/i }))
+    const items = screen.getAllByRole('menuitem').map((i) => i.textContent?.trim())
+    expect(items.slice(0, 2)).toEqual(['Editar perfil', 'Subcategorías'])
+    fireEvent.click(screen.getByText('Subcategorías'))
+    expect(mockPush).toHaveBeenCalledWith('/subcategories')
+  })
+
   it('navega a /contacts al hacer clic en "Contacto"', () => {
     render(<ProfileDropdown />)
     fireEvent.click(screen.getByRole('button', { name: /alberto/i }))

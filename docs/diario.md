@@ -1388,3 +1388,34 @@ Valoraciones (Tasks 8-9 del plan 024). Última tarea del plan 025.
 
 **Plan 025 completo: 5/5 tareas mergeadas.** Cierra la ronda de correcciones QA post-pruebas
 manuales (`docs/guia-pruebas-manuales-frontend.md`).
+
+---
+
+## 2026-12-28 — Frontend-Web: Task 1 — Listado y borrado de subcategorías (Plan 026)
+
+### Fase: Implementación
+
+**Módulo**: frontend-web (área privada)
+
+**Contexto**: el usuario podía asignar subcategorías a sus transacciones, pero solo desde la API
+podía crear las suyas o borrarlas. Primera de las dos tareas del plan 026 (spec 012): menú, listado y
+borrado. El backend no cambia.
+
+**Actividades realizadas:**
+- Nuevo `categoryService` y `categoryKeys`; `useCategories` pasa a usarlos.
+- Función pura `toSubCategoryRows`: aplana el árbol de categorías, filtra por tipo y categoría y
+  pone primero las del usuario.
+- Hook `useDeleteSubCategory`: invalida `['categories']` al borrar y también ante un 404.
+- Pantalla `/subcategories` (pestañas Gastos/Ingresos, filtro, tabla) y modal de confirmación.
+- Opción "Subcategorías" en el menú de usuario, debajo de "Editar perfil".
+- `docs/02-backend-design.md`: el POST y el DELETE de subcategorías figuran como hechos (Plan 022).
+
+**Decisiones / Problemas encontrados:**
+- Se aplicó el código del plan tal cual, sin desviaciones.
+- Las subcategorías por defecto no tienen papelera; borrar una en uso está permitido y solo se avisa.
+
+**Resultado / Estado:**
+- `typecheck` limpio y 292 tests unitarios en verde (275 previos + 17).
+
+**Siguiente paso:**
+- [ ] Task 2 — Alta de subcategoría (Plan 026).

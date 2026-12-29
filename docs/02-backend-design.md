@@ -646,8 +646,8 @@ public class PortfolioProfile : Profile
 | Método | Ruta | Descripción | Estado |
 |--------|------|-------------|--------|
 | GET | /api/v1/categories | `MainCategory`s con sus subcategorías (globales + del usuario) — Dapper | ✅ Plan 2B |
-| POST | /api/v1/categories/sub | Crear subcategoría personalizada — EF Core | ⬜ Plan futuro |
-| DELETE | /api/v1/categories/sub/{id} | Borrado lógico de subcategoría — EF Core | ⬜ Plan futuro |
+| POST | /api/v1/categories/sub | Crear subcategoría personalizada — EF Core | ✅ Plan 022 |
+| DELETE | /api/v1/categories/sub/{id} | Borrado lógico de subcategoría — EF Core | ✅ Plan 022 |
 
 ### Companies
 | Método | Ruta | Descripción |
