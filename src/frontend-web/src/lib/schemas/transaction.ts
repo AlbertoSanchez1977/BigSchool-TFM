@@ -1,13 +1,9 @@
 import { z } from 'zod'
+import { MAIN_CATEGORIES } from '@/types/enums'
 
 // Arrays de literales para reutilizarlos tanto en el schema como en el tipo.
 // Equivale a enum C# pero como constante de TypeScript.
 const TRANSACTION_TYPES     = ['Income', 'Expense']     as const
-const MAIN_CATEGORIES       = [
-  'EssentialExpenses', 'Investment', 'Savings', 'Donations',
-  'Luxuries', 'Education', 'Amortizations',
-  'Salary', 'Rentals', 'Dividends', 'Other',
-] as const
 const CURRENCIES            = ['EUR', 'USD', 'GBP', 'CHF', 'JPY'] as const
 
 export const transactionSchema = z.object({

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Tags, Trash2 } from 'lucide-react'
+import { Plus, Tags, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -12,6 +12,7 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { CreateSubCategoryModal } from '@/components/subcategories/create-subcategory-modal'
 import { DeleteSubCategoryModal } from '@/components/subcategories/delete-subcategory-modal'
 import { useCategories } from '@/hooks/useCategories'
 import { CATEGORIES_BY_TYPE } from '@/lib/finance/categoriesByType'
@@ -24,6 +25,7 @@ import type { TransactionType } from '@/types/enums'
 export default function SubCategoriesPage() {
   const [type, setType] = useState<TransactionType>('Expense')
   const [filter, setFilter] = useState<CategoryFilter>(ALL_CATEGORIES)
+  const [createOpen, setCreateOpen] = useState(false)
   const [deleting, setDeleting] = useState<SubCategoryRow | null>(null)
   const { data: categories, isLoading, isError } = useCategories()
 
@@ -41,6 +43,10 @@ export default function SubCategoriesPage() {
       {/* Cabecera */}
       <div className="mb-6 flex items-center justify-between gap-4">
         <h1 className="font-heading text-2xl font-semibold">Subcategorías</h1>
+        <Button onClick={() => setCreateOpen(true)} data-testid="btn-nueva-subcategoria" aria-label="Nueva subcategoría">
+          <Plus className="h-4 w-4 sm:mr-2" />
+          <span className="hidden sm:inline">Nueva subcategoría</span>
+        </Button>
       </div>
 
       <Tabs value={type} onValueChange={(v) => changeType(v as TransactionType)}>
@@ -144,7 +150,14 @@ export default function SubCategoriesPage() {
         </TabsContent>
       </Tabs>
 
-      {/* Modal de borrado — montado condicionalmente */}
+      {/* Modales — montados condicionalmente: cada apertura empieza con el formulario limpio */}
+      {createOpen && (
+        <CreateSubCategoryModal
+          type={type}
+          defaultCategory={filter === ALL_CATEGORIES ? CATEGORIES_BY_TYPE[type][0] : filter}
+          onClose={() => setCreateOpen(false)}
+        />
+      )}
       {deleting && (
         <DeleteSubCategoryModal subCategory={deleting} onClose={() => setDeleting(null)} />
       )}
