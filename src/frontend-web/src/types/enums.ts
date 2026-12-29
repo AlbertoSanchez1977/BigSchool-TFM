@@ -7,18 +7,13 @@ export type TransactionType = 'Income' | 'Expense'
 
 // MainCategory (BigSchool.Domain.Enums.MainCategory).
 // 1-7 son de gasto, 10-13 de ingreso (el valor numérico es informativo; viaja el nombre).
-export type MainCategory =
-  | 'EssentialExpenses'
-  | 'Investment'
-  | 'Savings'
-  | 'Donations'
-  | 'Luxuries'
-  | 'Education'
-  | 'Amortizations'
-  | 'Salary'
-  | 'Rentals'
-  | 'Dividends'
-  | 'Other'
+// Array + tipo derivado (mismo patrón que CURRENCIES, más abajo) para usarlo en z.enum().
+export const MAIN_CATEGORIES = [
+  'EssentialExpenses', 'Investment', 'Savings', 'Donations',
+  'Luxuries', 'Education', 'Amortizations',
+  'Salary', 'Rentals', 'Dividends', 'Other',
+] as const
+export type MainCategory = (typeof MAIN_CATEGORIES)[number]
 
 // Currency (BigSchool.Domain.SharedKernel.Enums.Currency). El nombre = código ISO 4217 alpha-3.
 // Un union type de TS no existe en runtime (a diferencia de un enum de C#, que sí puedes
