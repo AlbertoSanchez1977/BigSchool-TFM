@@ -4,15 +4,17 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { ApiError } from '@/lib/apiClient'
 
+const mockCreateSub = vi.fn()
 const mockRemoveSub = vi.fn()
 
 vi.mock('@/services/categoryService', () => ({
   categoryService: {
+    createSub: (...args: unknown[]) => mockCreateSub(...args),
     removeSub: (...args: unknown[]) => mockRemoveSub(...args),
   },
 }))
 
-import { useDeleteSubCategory } from '@/hooks/useSubCategoryMutations'
+import { useCreateSubCategory, useDeleteSubCategory } from '@/hooks/useSubCategoryMutations'
 
 function setup() {
   const qc = new QueryClient()
@@ -22,6 +24,22 @@ function setup() {
   )
   return { invalidateSpy, wrapper }
 }
+
+describe('useCreateSubCategory', () => {
+  beforeEach(() => vi.resetAllMocks())
+
+  it('crea e invalida las categorías', async () => {
+    mockCreateSub.mockResolvedValue({ idSubCategory: 31, idMainCategory: 5, mainCategory: 'Luxuries', name: 'Cine' })
+    const { invalidateSpy, wrapper } = setup()
+    const { result } = renderHook(() => useCreateSubCategory(), { wrapper })
+
+    result.current.mutate({ mainCategory: 'Luxuries', name: 'Cine' })
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(mockCreateSub).toHaveBeenCalledWith({ mainCategory: 'Luxuries', name: 'Cine' })
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['categories'] })
+  })
+})
 
 describe('useDeleteSubCategory', () => {
   beforeEach(() => vi.resetAllMocks())
