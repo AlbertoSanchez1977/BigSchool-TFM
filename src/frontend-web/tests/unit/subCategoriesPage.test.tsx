@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { vi, describe, it, expect, beforeEach } from 'vitest'
 import { ApiError } from '@/lib/apiClient'
@@ -8,8 +8,10 @@ vi.mock('@/hooks/useCategories', () => ({
   useCategories: () => mockUseCategories(),
 }))
 
+const mockCreate = vi.fn()
 const mockDelete = vi.fn()
 vi.mock('@/hooks/useSubCategoryMutations', () => ({
+  useCreateSubCategory: () => ({ mutate: mockCreate, isPending: false }),
   useDeleteSubCategory: () => ({ mutate: mockDelete, isPending: false }),
 }))
 
@@ -129,5 +131,72 @@ describe('SubCategoriesPage — borrado', () => {
 
     expect(mockToastError).toHaveBeenCalledWith('La subcategoría ya no existe')
     expect(screen.queryByText('Eliminar subcategoría')).toBeNull()
+  })
+})
+
+describe('SubCategoriesPage — alta', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    mockUseCategories.mockReturnValue({ data: categories, isLoading: false, isError: false })
+  })
+
+  function submitName(name: string) {
+    fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: name } })
+    fireEvent.click(screen.getByTestId('btn-create-subcategory'))
+  }
+
+  it('envía la categoría filtrada y el nombre sin espacios sobrantes', async () => {
+    render(<SubCategoriesPage />)
+    await filterBy('Ocio y lujo')
+    fireEvent.click(screen.getByTestId('btn-nueva-subcategoria'))
+    submitName('  Conciertos  ')
+
+    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith(
+      { mainCategory: 'Luxuries', name: 'Conciertos' }, expect.anything()))
+  })
+
+  it('sin filtro preselecciona la primera categoría de la pestaña y solo ofrece las suyas', async () => {
+    render(<SubCategoriesPage />)
+    fireEvent.click(screen.getByTestId('tab-income'))
+    fireEvent.click(screen.getByTestId('btn-nueva-subcategoria'))
+
+    const trigger = screen.getByTestId('select-subcategory-category')
+    expect(trigger).toHaveTextContent('Nómina')
+    await userEvent.setup().click(trigger)
+    const options = (await screen.findAllByRole('option')).map((o) => o.textContent)
+    expect(options).toEqual(['Nómina', 'Alquileres', 'Dividendos', 'Otros'])
+  })
+
+  it('no envía un nombre vacío ni de más de 100 caracteres', async () => {
+    render(<SubCategoriesPage />)
+    fireEvent.click(screen.getByTestId('btn-nueva-subcategoria'))
+
+    submitName('   ')
+    expect(await screen.findByText('El nombre es obligatorio')).toBeTruthy()
+
+    submitName('a'.repeat(101))
+    expect(await screen.findByText('Máximo 100 caracteres')).toBeTruthy()
+    expect(mockCreate).not.toHaveBeenCalled()
+  })
+
+  it('con 409 muestra el duplicado debajo del campo y no cierra el modal', async () => {
+    mockCreate.mockImplementation((_data, { onError }) =>
+      onError(new ApiError('DUPLICATE_SUBCATEGORY', 'Ya existe', undefined, 409)))
+    render(<SubCategoriesPage />)
+    fireEvent.click(screen.getByTestId('btn-nueva-subcategoria'))
+    submitName('Supermercado')
+
+    expect(await screen.findByText('Ya existe una subcategoría con ese nombre en esta categoría')).toBeTruthy()
+    expect(screen.getByLabelText('Nombre')).toHaveValue('Supermercado')
+    expect(mockToastError).not.toHaveBeenCalled()
+  })
+
+  it('al crearla cierra el modal', async () => {
+    mockCreate.mockImplementation((_data, { onSuccess }) => onSuccess())
+    render(<SubCategoriesPage />)
+    fireEvent.click(screen.getByTestId('btn-nueva-subcategoria'))
+    submitName('Conciertos')
+
+    await waitFor(() => expect(screen.queryByLabelText('Nombre')).toBeNull())
   })
 })
