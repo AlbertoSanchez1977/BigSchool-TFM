@@ -1445,3 +1445,11 @@ faltaba crear. El backend no cambia.
 - `typecheck` limpio, 299 tests unitarios y 11 E2E en verde.
 
 **Plan 026 completo: 2/2 tareas.** Pendiente la revisión del PR de la Task 2.
+
+**Revisión del PR: desplegables que "se volvían locos" en móvil (cierra lo aparcado el 2026-07-08).**
+- Causa raíz (medida fotograma a fotograma con móvil emulado en Chromium): en la primera apertura el
+  popup, aún sin colocar y con `position: absolute`, ensanchaba la página; con ella crecían el
+  diálogo y el trigger, y el popup copiaba ese ancho (hasta 1560 px en una pantalla de 390).
+- Arreglo en el componente compartido `components/ui/select.tsx`: `positionMethod="fixed"`. Afecta
+  a todos los selects (también "Nueva transacción", que tenía el mismo fallo).
+- Test de regresión `select.test.tsx`. 300 unitarios y 11 E2E en verde. Sin probar en móvil físico.
