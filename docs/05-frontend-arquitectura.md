@@ -55,6 +55,20 @@ lib/api*      →  Transporte HTTP: fetch, envelope, auth, errores
   evita la dependencia circular `apiClient → AuthContext`. (Análogo a registrar un manejador de error
   centralizado en un `HttpClient` de C#.)
 
+**Subida y descarga de ficheros (en diseño, specs 014–017).** Hoy el cliente fija siempre
+`Content-Type: application/json` y lee toda respuesta como envelope, así que no puede mover ficheros. Se
+añaden dos métodos al mismo cliente, sin saltarse la regla de que nadie hace `fetch` fuera de aquí:
+
+- `api.upload<T>(path, formData)`: envía `multipart/form-data` y devuelve `data` como el resto.
+  **No** se fija el `Content-Type` a mano: el navegador tiene que añadir el separador (`boundary`).
+- `api.download(path)`: devuelve `{ blob, fileName }`. Ese `blob` es el `Blob` de JavaScript, los bytes en
+  memoria del navegador; no tiene que ver con Azure Blob, que el frontend no conoce. Si la respuesta es un
+  error, llega como envelope JSON y se lanza el mismo `ApiError` de siempre.
+- La descarga no puede ser un enlace `<a href>` normal: el endpoint exige la cabecera `Authorization`, y un
+  enlace no la envía. Se pide con `fetch` y se guarda el `blob`.
+- El nombre del fichero viaja en `Content-Disposition`. Como frontend y backend son orígenes distintos, el
+  navegador la oculta salvo que el backend la declare en CORS (`WithExposedHeaders`).
+
 ### 2.2 Servicios — `services/*Service.ts`
 
 Un objeto por recurso: `companyService`, `transactionService`, `portfolioService`,
@@ -76,6 +90,14 @@ La decisión arquitectónica más importante: **no hay store global de datos (Re
 - `lib/queryKeys.ts` es la **factory de claves** (una sola fuente de verdad por recurso, para leer e
   invalidar sin divergir). **Deuda conocida**: hoy solo portfolios, companies y valuations pasan por
   la factory; el resto declara la key inline. Migrar el resto *cuando se toque*, no de una sentada.
+
+**Procesos largos (en diseño, specs 015–017).** Importar y exportar devuelven un estado. El hook repite la
+consulta (`refetchInterval`) solo mientras sea `Pending` o `Processing`. Al completarse una importación se
+invalidan transacciones, resúmenes, gráficas y categorías.
+
+**Estado del wizard.** La fuente de verdad es la importación guardada en el backend, no el navegador: el
+paso y el `IdImport` van en la URL y cada paso guarda antes de avanzar. Así se puede recargar o retomar
+sin introducir un store global. Lo que aún no se ha guardado es estado local del paso.
 
 ### 2.4 Presentación — `components/`
 

@@ -114,6 +114,8 @@ implementación (scaffolding, convenciones de código, glosario de aprendizaje) 
 | **Login / Registro** | Público | `/auth/register`, `/auth/login`, `/auth/refresh` (JWT) | ✅ |
 | **Dashboard** | Privado | `/transactions/summary`, `/transactions/monthly-chart`, `/portfolios/{id}/performance` | ✅ |
 | **Gastos/Ingresos** | Privado | `/transactions` (CRUD, filtros, paginación), `/categories` | ✅ |
+| **Importar** (`/expenses/import`) | Privado | `/imports` (subir, configurar, vista previa, procesar), `/categories` | En diseño |
+| **Historial** (`/expenses/files`) | Privado | `/imports`, `/exports`, `/exports/{id}/file` | En diseño |
 | **Inversiones** | Privado | `/portfolios`, `/portfolios/{id}`, holdings, `/sales`, `/performance`, `/companies` | ✅ |
 | **AI Scanner** | Privado | — (toggle local-only + "Próximamente") | Futuro |
 | **Editar usuario** | Privado | — (Backend sin update de usuario) | Fuera de alcance MVP |
@@ -172,6 +174,89 @@ Especificación del patrón:
   columna: se indica con un icono (con la descripción en el `title`).
 - **Pestaña de gráficas**: barras agrupadas por año (últimos 4 años) por categoría de gasto e
   ingreso (agregación en cliente — ver hueco #1).
+
+### Importar y exportar (en diseño — reglas en `docs/06-import-export.md`)
+
+**Acceso.** Dos botones secundarios en la cabecera de Gastos/Ingresos, `Importar` y `Exportar`. No se añade
+nada al menú principal. Las páginas nuevas llevan el breadcrumb `← Gastos e ingresos`.
+
+**Exportar → modal centrado** (patrón de arriba): formato, años y botón `Exportar`. Al terminar, la descarga
+empieza sola y queda en el Historial.
+
+```
+┌ Exportar transacciones ─────────── X ┐
+│ Formato   (•) Excel    ( ) CSV       │
+│ Años      [x] 2026 (hasta diciembre) │
+│           [x] 2025                   │
+│           [ ] 2024                   │
+│              [Cancelar] [Exportar]   │
+└──────────────────────────────────────┘
+```
+
+**Importar → wizard en página propia**, no en modal. Es la excepción al patrón: son cinco pasos, con una
+tabla que puede superar las 80 filas, y el usuario debe poder salir y retomarlo.
+
+```
+← Gastos e ingresos · Importar
+(1) Fichero ─ (2) Hojas y columnas ─ (3) Subcategorías ─ (4) Revisión ─ (5) Resultado
+```
+
+| Paso | Qué se ve | Cuándo se puede seguir |
+|---|---|---|
+| 1. Fichero | Zona para soltar o elegir un fichero, y las importaciones anteriores para reutilizar el suyo | El fichero se ha leído |
+| 2. Hojas y columnas | Lo que se ha detectado en cada hoja, con su año y sus meses, y la opción de ajustarlo. Se propone lo de la última importación | Hay al menos un mes marcado y las hojas marcadas tienen año |
+| 3. Subcategorías | Filas agrupadas por su bloque de origen, con destino editable | No queda ninguna por decidir |
+| 4. Revisión | Cuatro contadores y la lista de conflictos | Siempre |
+| 5. Resultado | Resumen y enlace a Gastos/Ingresos | — |
+
+Paso 2. Si se detecta todo, solo hay que confirmar:
+
+```
+[x] GASTOS 2025    Año [2025]   12 meses reconocidos             [Ajustar ▾]
+[x] Mis cuentas    Año [    ]   Sin meses reconocidos            [Ajustar ▴]
+      Conceptos [A ▾]   Ene [C ▾]  Feb [D ▾]  Mar [E ▾]  …  Dic [No importar ▾]
+[ ] Resumen        Año [    ]   Sin meses reconocidos            [Ajustar ▾]
+```
+
+- Cada desplegable de columna enseña la letra y el texto de su cabecera, para no tener que abrir el Excel.
+- En un CSV no hay hojas ni columnas: una línea por año, con sus meses.
+
+Paso 3, donde está casi todo el trabajo la primera vez:
+
+```
+[ Por decidir (18) ] [ Nuevas (9) ] [ Casadas (6) ] [ Descartadas (1) ]
+
+▾ MI PISO · 7 filas            Categoría para todo el bloque [Gastos esenciales ▾]
+   Hipoteca          →  [Gastos esenciales ▾]  [+ Crear «Hipoteca» ▾]
+   Póliza del piso   →  [Gastos esenciales ▾]  [Seguros ▾]
+▸ RECIBOS · 5 filas            Categoría para todo el bloque [Elegir… ▾]
+```
+
+- **Asignar al bloque entero** evita clasificar decenas de filas una a una; después se retocan excepciones.
+- Las **casadas** tienen su pestaña y también se pueden cambiar.
+- Por defecto se crea la subcategoría con el nombre del Excel; el desplegable permite elegir una existente o
+  «No importar».
+- **Descartadas** incluye las que la app descarta sola (totales y filas informativas), con el motivo y un botón
+  «Recuperar». Si la fila es un cálculo, avisa de que recuperar un total duplica importes.
+- Lo descartado y lo recuperado se propone igual en la siguiente importación.
+
+Paso 4:
+
+```
+ Crear 212      Sustituir 8      Sin cambios 2.540      Conflictos 3
+
+ Conflictos                         App         Excel
+ Supermercado · mar 2025          480,20 €    512,00 €    (•) Mantener app  ( ) Usar Excel
+```
+
+- «Usar Excel» avisa de que dará de baja los movimientos de esa celda, incluidos los creados a mano.
+- Los contadores usan gris y azul. Verde y rojo siguen reservados al signo del dinero (§3).
+
+**Historial**: página con dos pestañas, Importaciones y Exportaciones. Fecha, fichero, estado y acciones
+(descargar, retomar o borrar). Borrar pide confirmación y explica que las transacciones se conservan.
+
+**Móvil**: exportar e historial funcionan igual, con filas en tarjetas. En el wizard, los pasos se reducen a
+«Paso 3 de 5» y cada fila del paso 3 apila origen y destino.
 
 ### Carteras
 - **Lista de cards alargadas** con todas las carteras + **modal centrado** para **crear** (no editar,
