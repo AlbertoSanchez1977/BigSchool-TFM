@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
+using BigSchool.Domain.Finance.Enums;
+using BigSchool.Domain.SharedKernel.Enums;
 using BigSchool.Integration.Tests.Fixtures;
 using FluentAssertions;
 using Xunit;
@@ -25,6 +27,18 @@ public class SubCategoriesCrudTests : TransactionEndpointTestBase
     }
 
     [Fact]
+    public async Task PostSub_InExtras_CreatesIt()
+    {
+        var (userId, email) = await SeedUserAsync();
+        var client = AuthenticatedClient(userId, email);
+        var resp = await client.PostAsJsonAsync("/api/v1/categories/sub", new { mainCategory = "Extras", name = "Muebles" });
+        resp.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        (await CountAsync($"SELECT COUNT(*) FROM SubCategories WHERE IdUser={userId} AND Name='Muebles' AND IdMainCategory={(int)MainCategory.Extras}"))
+            .Should().Be(1);
+    }
+
+    [Fact]
     public async Task PostSub_DuplicateOfGlobal_Returns409()
     {
         var (userId, email) = await SeedUserAsync();
@@ -44,7 +58,7 @@ public class SubCategoriesCrudTests : TransactionEndpointTestBase
         var id = created!.Data!.IdSubCategory;
 
         (await client.DeleteAsync($"/api/v1/categories/sub/{id}")).StatusCode.Should().Be(HttpStatusCode.OK);
-        (await CountAsync($"SELECT COUNT(*) FROM SubCategories WHERE IdSubCategory={id} AND IdStatus=4")).Should().Be(1); // Deleted
+        (await CountAsync($"SELECT COUNT(*) FROM SubCategories WHERE IdSubCategory={id} AND IdStatus={(int)EntityStatus.Deleted}")).Should().Be(1);
     }
 
     [Fact]

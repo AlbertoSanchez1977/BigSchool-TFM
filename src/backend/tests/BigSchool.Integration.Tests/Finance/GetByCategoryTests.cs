@@ -41,6 +41,18 @@ public class GetByCategoryTests : TransactionEndpointTestBase
     }
 
     [Fact]
+    public async Task ByCategory_IncludesExtras_ByName()
+    {
+        var (userId, email) = await SeedUserAsync();
+        var client = AuthenticatedClient(userId, email);
+        await CreateTransactionViaApiAsync(client, new { type = (int)TransactionType.Expense, idMainCategory = (int)MainCategory.Extras, transactionDate = "2026-03-01", amount = 300m });
+
+        var env = await (await client.GetAsync("/api/v1/transactions/by-category?type=Expense"))
+            .Content.ReadFromJsonAsync<ApiEnvelope<List<CategoryTotalResponse>>>();
+        env!.Data!.Should().ContainSingle().Which.Should().Be(new CategoryTotalResponse((int)MainCategory.Extras, "Extras", 300m));
+    }
+
+    [Fact]
     public async Task ByCategory_FilterByFromTo_ExcludesOutOfRangeTransactions()
     {
         var (userId, email) = await SeedUserAsync();

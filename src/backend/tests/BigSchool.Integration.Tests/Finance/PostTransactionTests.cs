@@ -58,6 +58,29 @@ public class PostTransactionTests : TransactionEndpointTestBase
     }
 
     [Fact]
+    public async Task Post_ExtrasWithoutSubCategory_ReturnsExtras_AndPersistsIt()
+    {
+        var (userId, email) = await SeedUserAsync(Currency.EUR);
+        var client = AuthenticatedClient(userId, email);
+
+        // El frontend envía los enums por nombre.
+        var response = await client.PostAsJsonAsync("/api/v1/transactions", new
+        {
+            type = "Expense",
+            idMainCategory = "Extras",
+            transactionDate = "2026-03-15",
+            amount = 900m
+        });
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var dto = (await response.Content.ReadFromJsonAsync<ApiEnvelope<TransactionResponse>>())!.Data!;
+        dto.IdMainCategory.Should().Be("Extras");
+        dto.IdSubCategory.Should().BeNull();
+        (await CountAsync($"SELECT COUNT(*) FROM Transactions WHERE IdTransaction={dto.IdTransaction} AND IdMainCategory={(int)MainCategory.Extras}"))
+            .Should().Be(1);
+    }
+
+    [Fact]
     public async Task Post_IncomeUsd_UsesCachedRate_AndConsolidatesInBase()
     {
         var (userId, email) = await SeedUserAsync(Currency.EUR);

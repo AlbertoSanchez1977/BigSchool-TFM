@@ -50,10 +50,12 @@ Este incremental:
 | Fichero (en `src/backend/`) | Cambio |
 |---|---|
 | `src/BigSchool.Domain/Finance/Enums/MainCategory.cs` | `Extras = 8`, detrás de `Amortizations`, en el grupo `// Expense` |
-| `src/BigSchool.Domain/Finance/Enums/MainCategoryExtensions.cs` (crear) | `CountsInMonthlyTotal()` |
+| `src/BigSchool.Domain/Finance/Extensions/MainCategoryExtensions.cs` (crear) | `CountsInMonthlyTotal()` |
 
 ```csharp
-namespace BigSchool.Domain.Finance.Enums;
+using BigSchool.Domain.Finance.Enums;
+
+namespace BigSchool.Domain.Finance.Extensions;
 
 public static class MainCategoryExtensions
 {
@@ -157,7 +159,7 @@ TDD: cada test se escribe antes y se ve fallar. Tres tareas, tres ramas `feature
 - Una transacción nueva empieza en Gastos esenciales.
 
 **Task 2 — Extras en el backend**
-- `Domain.Tests/Enums/Finance/MainCategoryExtensionsTests.cs`: las 4 categorías que suman y las 8 que no. Otro
+- `Domain.Tests/Extensions/Finance/MainCategoryExtensionsTests.cs`: las 4 categorías que suman y las 8 que no. Otro
   test recorre el enum y falla si aparece una categoría sin clasificar.
 - `Integration.Tests/Finance/`, en los ficheros que ya existen, salvo el primero:
   - `GetCategoriesTests.cs` (crear; el endpoint no tiene fichero propio): 12 categorías, Extras con id 8 entre

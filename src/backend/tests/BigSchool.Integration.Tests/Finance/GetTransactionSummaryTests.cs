@@ -31,6 +31,22 @@ public class GetTransactionSummaryTests : TransactionEndpointTestBase
         dto.BaseCurrency.Should().Be("EUR");
     }
 
+    // Extras no suma en el total mensual, pero sí resta en la capacidad de ahorro (spec 013 §2).
+    [Fact]
+    public async Task Summary_ExtrasCountAsExpense_AndReduceTheBalance()
+    {
+        var (userId, email) = await SeedUserAsync(Currency.EUR);
+        var client = AuthenticatedClient(userId, email);
+        await CreateTransactionViaApiAsync(client, new { type = (int)TransactionType.Income, idMainCategory = (int)MainCategory.Salary, transactionDate = "2026-03-01", amount = 1500m });
+        await CreateTransactionViaApiAsync(client, new { type = (int)TransactionType.Expense, idMainCategory = (int)MainCategory.EssentialExpenses, transactionDate = "2026-03-05", amount = 200m });
+        await CreateTransactionViaApiAsync(client, new { type = (int)TransactionType.Expense, idMainCategory = (int)MainCategory.Extras, transactionDate = "2026-03-06", amount = 300m });
+
+        var dto = (await (await client.GetAsync("/api/v1/transactions/summary"))
+            .Content.ReadFromJsonAsync<ApiEnvelope<SummaryPayload>>())!.Data!;
+        dto.TotalExpense.Should().Be(500m);
+        dto.Balance.Should().Be(1000m);
+    }
+
     [Fact]
     public async Task Summary_WithoutToken_Returns401()
     {

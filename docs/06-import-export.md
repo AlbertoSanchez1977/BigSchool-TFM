@@ -39,7 +39,7 @@ servicio de escucha (§10 deja el código preparado).
 
 Gastos puntuales que no forman parte del día a día: obras, muebles, notaría, impuestos por una compra…
 
-- `MainCategory.Extras = 8`, de tipo gasto. El valor 8 está libre (1–7 gasto, 10–13 ingreso).
+- `MainCategory.Extras = 8`, de tipo gasto. Gasto: 1–8; ingreso: 10–13.
 - **No** suma en el total mensual, pero **sí** resta en la capacidad de ahorro.
 
 | Concepto | Qué suma |

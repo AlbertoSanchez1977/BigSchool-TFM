@@ -70,7 +70,7 @@ Authorization: Bearer {{token}}
 ### 05 Crear gasto en EUR (sin currency → usa BaseCurrency=EUR, rate=1, sin llamada externa)
 # Type: 0=Income | 1=Expense
 # IdMainCategory: 1=EssentialExpenses, 2=Investment, 3=Savings, 4=Donations, 5=Luxuries,
-#                 6=Education, 7=Amortizations, 10=Salary, 11=Rentals, 12=Dividends, 13=Other
+#                 6=Education, 7=Amortizations, 8=Extras, 10=Salary, 11=Rentals, 12=Dividends, 13=Other
 POST {{baseUrl}}/api/v1/transactions
 Content-Type: application/json
 Authorization: Bearer {{token}}
