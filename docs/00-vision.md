@@ -35,7 +35,7 @@ Desarrollo de una aplicación financiera personal como Trabajo de Fin de Máster
 - CRUD de gastos e ingresos con categorías
 - Gráficas mensuales y filtros por periodo/categoría
 - Balance y evolución temporal
-- Categoría **Extras** para gastos puntuales: no suma en el total mensual, pero sí resta en la capacidad de ahorro *(en diseño)*
+- Categoría **Extras** para gastos puntuales: no suma en el total mensual, pero sí resta en la capacidad de ahorro
 - **Importación** desde Excel (`.xlsx`) y `.csv` con un wizard: confirmar hojas y columnas, emparejar subcategorías y revisar antes de guardar *(en diseño)*
 - **Exportación** a Excel, con fórmulas y gráficas, y a `.csv`, con historial de descargas *(en diseño)*
 

@@ -1570,4 +1570,31 @@ mensual pero dentro de la capacidad de ahorro. Segunda tarea del plan 027 (spec 
 - Domain 91, Application 119, Architecture 10 e Integration 148 tests en verde.
 
 **Siguiente paso:**
-- [ ] Task 3 — Extras en el frontend (Plan 027).
+- [x] Task 3 — Extras en el frontend (Plan 027).
+
+---
+
+## 2027-01-02 — Frontend-Web: Task 3 — Categoría Extras (Plan 027)
+
+### Fase: Implementación
+
+**Módulo**: frontend-web (área privada)
+
+**Contexto**: tercera y última tarea del plan 027 (spec 013). El backend ya admitía Extras; faltaba en la app.
+
+**Actividades realizadas:**
+- Extras en las cuatro listas de categorías: enum, etiquetas, categorías por tipo y mapeo del listado.
+- Test nuevo `categoriesByType.test.ts`: toda categoría debe estar clasificada como gasto o ingreso.
+- `docs/00-vision.md` y `docs/06-import-export.md`, actualizados.
+
+**Decisiones / Problemas encontrados:**
+- El formulario, los filtros y las gráficas no cambian: leen esas listas.
+- El total mensual no se muestra todavía en la app; lo estrenará la exportación (spec 015).
+
+**Resultado / Estado:**
+- `typecheck` limpio, 307 tests unitarios y 11 E2E en verde.
+
+**Plan 027 completo: 3/3 tareas.**
+
+**Siguiente paso:**
+- [ ] Spec 014 — Base común de importación y exportación.
