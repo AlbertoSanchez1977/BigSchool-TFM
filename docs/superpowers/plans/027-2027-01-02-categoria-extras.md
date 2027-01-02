@@ -76,7 +76,7 @@ El código de este plan se probó el 2027-01-02 en una copia aislada de `develop
 y los efectos también se ejecutan **al montar** el componente. En términos de C#: es como enganchar lógica al
 setter de una propiedad y que se dispare también al construir el objeto.
 
-- [ ] **Step 1: Crear la rama y comprobar que se parte de verde**
+- [x] **Step 1: Crear la rama y comprobar que se parte de verde**
 
 ```bash
 git checkout develop && git pull && git checkout -b feature/027-extras-task1
@@ -85,7 +85,7 @@ git checkout develop && git pull && git checkout -b feature/027-extras-task1
 Run: `npm run typecheck` y `npm run test`
 Expected: sin errores y 300 tests en verde.
 
-- [ ] **Step 2: Escribir el test**
+- [x] **Step 2: Escribir el test**
 
 Crear `src/frontend-web/tests/unit/transactionSheet.test.tsx`:
 
@@ -176,13 +176,13 @@ describe('TransactionSheet', () => {
 })
 ```
 
-- [ ] **Step 3: Verificar que falla**
+- [x] **Step 3: Verificar que falla**
 
 Run: `npm run test -- transactionSheet`
 Expected: 1 FAIL y 2 PASS. Falla «editar y guardar sin tocar nada…», porque llega `EssentialExpenses` y `null`.
 Los otros dos ya pasan: protegen el comportamiento que no debe romperse al quitar el efecto.
 
-- [ ] **Step 4: Corregir el formulario**
+- [x] **Step 4: Corregir el formulario**
 
 `src/frontend-web/src/components/transactions/transaction-sheet.tsx`:
 
@@ -234,7 +234,7 @@ Los otros dos ya pasan: protegen el comportamiento que no debe romperse al quita
 
 `useEffect` y `MainCategory` se siguen usando en el fichero: no quites sus imports.
 
-- [ ] **Step 5: Verificar que pasa y hacer commit**
+- [x] **Step 5: Verificar que pasa y hacer commit**
 
 Run: `npm run test -- transactionSheet`
 Expected: PASS (3 tests).
@@ -244,7 +244,7 @@ git add src/frontend-web
 git commit -m "fix: conservar la categoría al editar una transacción"
 ```
 
-- [ ] **Step 6: Añadir la entrada al final de `docs/diario.md`** (usa la fecha real y los números que obtengas)
+- [x] **Step 6: Añadir la entrada al final de `docs/diario.md`** (usa la fecha real y los números que obtengas)
 
 ```markdown
 
@@ -275,12 +275,12 @@ metido gastos puntuales en el total mensual.
 - [ ] Task 2 — Extras en el backend (Plan 027).
 ```
 
-- [ ] **Step 7: Verificación completa**
+- [x] **Step 7: Verificación completa**
 
 Run: `npm run typecheck`, `npm run test` y `npm run test:e2e`
 Expected: sin errores de tipos, 303 unitarios (300 + 3) y E2E en verde. Marca las casillas de esta tarea.
 
-- [ ] **Step 8: Commit, push y PR a `develop`**
+- [x] **Step 8: Commit, push y PR a `develop`**
 
 ```bash
 git add docs
