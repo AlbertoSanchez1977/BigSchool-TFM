@@ -1,4 +1,6 @@
-namespace BigSchool.Domain.Finance.Enums;
+using BigSchool.Domain.Finance.Enums;
+
+namespace BigSchool.Domain.Finance.Extensions;
 
 public static class MainCategoryExtensions
 {

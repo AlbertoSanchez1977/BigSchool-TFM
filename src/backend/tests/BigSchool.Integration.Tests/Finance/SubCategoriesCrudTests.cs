@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using BigSchool.Domain.Finance.Enums;
 using BigSchool.Integration.Tests.Fixtures;
 using FluentAssertions;
 using Xunit;
@@ -32,7 +33,7 @@ public class SubCategoriesCrudTests : TransactionEndpointTestBase
         var resp = await client.PostAsJsonAsync("/api/v1/categories/sub", new { mainCategory = "Extras", name = "Muebles" });
         resp.StatusCode.Should().Be(HttpStatusCode.OK);
 
-        (await CountAsync($"SELECT COUNT(*) FROM SubCategories WHERE IdUser={userId} AND Name='Muebles' AND IdMainCategory=8"))
+        (await CountAsync($"SELECT COUNT(*) FROM SubCategories WHERE IdUser={userId} AND Name='Muebles' AND IdMainCategory={(int)MainCategory.Extras}"))
             .Should().Be(1);
     }
 

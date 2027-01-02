@@ -25,7 +25,7 @@ no de assemblies. Namespace = ruta de carpeta: `BigSchool.{Capa}.{Módulo}[.Subc
 ```
 backend/
 ├── src/
-│   ├── BigSchool.Domain/          → {Módulo}/{Entities,Enums,Events,Exceptions}
+│   ├── BigSchool.Domain/          → {Módulo}/{Entities,Enums,Events,Exceptions,Extensions}
 │   ├── BigSchool.Application/     → {Módulo}/{Commands,Queries,DTOs,Interfaces,EventHandlers}
 │   ├── BigSchool.Infrastructure/  → {Módulo}/{Persistence/{Configurations,Repositories},Services,DI}
 │   └── BigSchool.WebApi/          → Controllers/{Módulo}, Middleware, Program.cs

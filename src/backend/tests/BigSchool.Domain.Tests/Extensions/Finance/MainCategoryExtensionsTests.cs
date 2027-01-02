@@ -1,8 +1,9 @@
 using BigSchool.Domain.Finance.Enums;
+using BigSchool.Domain.Finance.Extensions;
 using FluentAssertions;
 using Xunit;
 
-namespace BigSchool.Domain.Tests.Enums.Finance;
+namespace BigSchool.Domain.Tests.Extensions.Finance;
 
 public class MainCategoryExtensionsTests
 {

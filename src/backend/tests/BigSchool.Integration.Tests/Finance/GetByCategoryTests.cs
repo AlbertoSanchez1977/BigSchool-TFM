@@ -49,7 +49,7 @@ public class GetByCategoryTests : TransactionEndpointTestBase
 
         var env = await (await client.GetAsync("/api/v1/transactions/by-category?type=Expense"))
             .Content.ReadFromJsonAsync<ApiEnvelope<List<CategoryTotalResponse>>>();
-        env!.Data!.Should().ContainSingle().Which.Should().Be(new CategoryTotalResponse(8, "Extras", 300m));
+        env!.Data!.Should().ContainSingle().Which.Should().Be(new CategoryTotalResponse((int)MainCategory.Extras, "Extras", 300m));
     }
 
     [Fact]

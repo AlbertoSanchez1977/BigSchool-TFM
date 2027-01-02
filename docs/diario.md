@@ -1562,6 +1562,9 @@ mensual pero dentro de la capacidad de ahorro. Segunda tarea del plan 027 (spec 
 - Un test recorre el enum y obliga a clasificar cualquier categoría futura.
 - Desviación del plan: esperaba 296 tests de integración (290 + 6) y son 148 (142 + 6). El punto de partida
   era 142, que son todos los casos declarados en el código, sin ninguno omitido.
+- Cambio pedido en la revisión: `CountsInMonthlyTotal()` pasa de `Finance/Enums/`, donde lo ponían la spec y
+  el plan, a la carpeta nueva `Finance/Extensions/`. Actualizadas la spec 013 y `src/backend/AGENTS.md`.
+- Cambio pedido en la revisión: los tests usan `(int)MainCategory.Extras` en lugar del número 8.
 
 **Resultado / Estado:**
 - Domain 91, Application 119, Architecture 10 e Integration 148 tests en verde.

@@ -76,7 +76,7 @@ public class PostTransactionTests : TransactionEndpointTestBase
         var dto = (await response.Content.ReadFromJsonAsync<ApiEnvelope<TransactionResponse>>())!.Data!;
         dto.IdMainCategory.Should().Be("Extras");
         dto.IdSubCategory.Should().BeNull();
-        (await CountAsync($"SELECT COUNT(*) FROM Transactions WHERE IdTransaction={dto.IdTransaction} AND IdMainCategory=8"))
+        (await CountAsync($"SELECT COUNT(*) FROM Transactions WHERE IdTransaction={dto.IdTransaction} AND IdMainCategory={(int)MainCategory.Extras}"))
             .Should().Be(1);
     }
 
