@@ -1453,3 +1453,63 @@ faltaba crear. El backend no cambia.
 - Arreglo en el componente compartido `components/ui/select.tsx`: `positionMethod="fixed"`. Afecta
   a todos los selects (también "Nueva transacción", que tenía el mismo fallo).
 - Test de regresión `select.test.tsx`. 300 unitarios y 11 E2E en verde. Sin probar en móvil físico.
+
+---
+
+## 2026-12-31 — Importar y exportar transacciones: fundamentos
+
+### Fase: Diseño
+
+**Módulo**: backend + frontend-web (Finance)
+
+**Contexto**: nueva funcionalidad para importar y exportar transacciones en `.xlsx` y `.csv`, en cuatro
+fases: fundamentos, specs y planes, implementación y guía de pruebas.
+
+**Actividades realizadas:**
+- Nuevo `docs/06-import-export.md` con formatos, reglas de lectura, emparejamiento, comparación y estados.
+- ADR-009 (Azure Blob con Azurite), ADR-010 (EPPlus y CSV) y ADR-011 (dentro de Finance), aceptados.
+- Modelo de datos, endpoints, pantallas y transporte de ficheros en los documentos `00`, `02`, `03` y `05`.
+- Prueba desechable de EPPlus 8 en .NET 8: lee un libro real de 8 años y genera otro con fórmulas y 9
+  gráficas que Excel abre sin reparaciones.
+
+**Decisiones / Problemas encontrados:**
+- La unidad que se compara e importa es la celda: una subcategoría en un mes, igual en los dos formatos.
+- Importador flexible: tres reglas mínimas, y el resto se detecta y se corrige en el wizard.
+- Leer y escribir son estrategias elegidas con `IEnumerable<T>` + `Format`; los commands no saben de formatos.
+- Orden: 013 Extras → 014 base común → 015 exportación → 016 importación (backend) → 017 wizard.
+
+**Resultado / Estado:**
+- Documentación aprobada y fusionada en `develop` (PR #185).
+
+**Siguiente paso:**
+- [x] Spec 013 — Categoría Extras.
+
+---
+
+## 2027-01-02 — Categoría Extras: spec 013 y plan 027
+
+### Fase: Diseño
+
+**Módulo**: backend + frontend-web (Finance)
+
+**Contexto**: primera pieza de la importación y exportación. Los gastos puntuales necesitan una categoría
+propia, fuera del total mensual pero dentro de la capacidad de ahorro.
+
+**Actividades realizadas:**
+- Spec `013-2027-01-02-categoria-extras-design.md`, redactada para que la ejecute otro agente sin esta
+  conversación: incluye los cambios exactos de documentación de cada tarea.
+- Plan `027-2027-01-02-categoria-extras.md`, en 3 tareas, con el código probado en una copia aislada.
+
+**Decisiones / Problemas encontrados:**
+- No hace falta migración: la categoría es un `INT` y Extras nace sin subcategorías predefinidas.
+- **Fallo encontrado**: editar una transacción y guardar sin tocar la categoría la cambia a la de por defecto
+  de su tipo y borra la subcategoría. Reproducido con un test; se corrige en la Task 1.
+
+**Resultado / Estado:**
+- Spec y plan aprobados para implementar. Sin cambios de código.
+- En la copia: 307 tests del frontend y los de Domain, Application y Architecture, en verde. Los de
+  integración compilan, pero no se ejecutaron porque Docker no respondía.
+- Forma de trabajo: spec → plan → implementación por otro agente, mientras se prepara la spec siguiente.
+
+**Siguiente paso:**
+- [ ] Task 1 — Conservar la categoría al editar (Plan 027).
