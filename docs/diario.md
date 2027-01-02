@@ -1512,4 +1512,30 @@ propia, fuera del total mensual pero dentro de la capacidad de ahorro.
 - Forma de trabajo: spec → plan → implementación por otro agente, mientras se prepara la spec siguiente.
 
 **Siguiente paso:**
-- [ ] Task 1 — Conservar la categoría al editar (Plan 027).
+- [x] Task 1 — Conservar la categoría al editar (Plan 027).
+
+---
+
+## 2027-01-02 — Frontend-Web: Task 1 — Conservar la categoría al editar (Plan 027)
+
+### Fase: Implementación
+
+**Módulo**: frontend-web (área privada)
+
+**Contexto**: editar una transacción y guardar sin tocar la categoría la cambiaba a la de por defecto de su
+tipo y borraba la subcategoría, sin avisar. Primera tarea del plan 027 (spec 013): con Extras, el fallo habría
+metido gastos puntuales en el total mensual.
+
+**Actividades realizadas:**
+- Test nuevo `transactionSheet.test.tsx`, que reproduce el fallo.
+- El cambio de categoría pasa de un `useEffect` al `onValueChange` del selector Tipo.
+
+**Decisiones / Problemas encontrados:**
+- Causa: un efecto también se ejecuta al montar, y pisaba los valores recién cargados.
+- Las transacciones ya cambiadas por el fallo no se pueden recuperar: no queda registro de su categoría.
+
+**Resultado / Estado:**
+- `typecheck` limpio, 303 tests unitarios y 11 E2E en verde.
+
+**Siguiente paso:**
+- [ ] Task 2 — Extras en el backend (Plan 027).
