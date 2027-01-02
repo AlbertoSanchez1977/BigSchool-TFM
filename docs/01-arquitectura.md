@@ -188,4 +188,92 @@ Este documento registra las decisiones de arquitectura (ADR ligero) tomadas dura
 
 ---
 
+## ADR-009: Almacén de ficheros sobre Azure Blob, con Azurite en local
+
+**Fecha**: 2026-12-31
+**Estado**: Aceptado
+
+**Contexto**: Importar y exportar transacciones (`docs/06-import-export.md`) maneja ficheros de hasta 5 MB. El wizard de importación tiene varios pasos sobre el mismo fichero, y las exportaciones deben poder descargarse más tarde. Hoy el proyecto no guarda ficheros en ningún sitio.
+
+**Decisión**: Una interfaz `IFileStorage` en SharedKernel (guardar, leer y borrar por clave), implementada con Azure Blob Storage. En local y en los tests, el emulador **Azurite** como un servicio más de Docker Compose. El fichero se sube una vez y los pasos siguientes solo envían JSON con su identificador. Las descargas pasan por la API, que comprueba el propietario y lee del almacén con la credencial del servidor: el navegador nunca habla con Azure.
+
+**Consecuencias**:
+- (+) El mismo código en local y en Azure, donde ya se despliega el proyecto; solo cambia la cadena de conexión.
+- (+) Pasar a S3 es escribir otra implementación de la interfaz.
+- (+) Un servicio en segundo plano podrá leer el fichero sin depender de la petición HTTP (ADR-011).
+- (+) Queda disponible para la futura subida de documentos del RAG.
+- (-) Un contenedor más en local y una cuenta de almacenamiento en los scripts de despliegue.
+- (-) Los ficheros contienen datos personales: contenedor privado, acceso solo a través de la API y borrado físico cuando el usuario lo pide.
+- (-) Cada descarga ocupa la API mientras se transmite; asumible con ficheros de este tamaño.
+
+**Alternativas descartadas**:
+- URL firmada y temporal de Azure (SAS) para descargar: ahorra tráfico a la API, pero cualquiera que tenga el enlace puede usarlo hasta que caduque. Reconsiderar si los ficheros crecen mucho.
+- Enviar el fichero en cada paso del wizard: repite la subida, no permite volver a descargarlo e impide procesarlo en segundo plano.
+- LocalStack: emula AWS, no Azure, y desde marzo de 2026 [exige una cuenta y un token](https://blog.localstack.cloud/localstack-single-image-next-steps/).
+- Guardar los bytes en MySQL: engorda la base de datos y sus copias con contenido que nunca se consulta.
+- Disco del servidor: obliga a gestionar volúmenes y no sirve con más de una instancia.
+
+---
+
+## ADR-010: EPPlus para `.xlsx` y `.csv` como formato sencillo
+
+**Fecha**: 2026-12-31
+**Estado**: Aceptado
+
+**Contexto**: La exportación necesita fórmulas y gráficas nativas de Excel; la importación, distinguir un número escrito de una fórmula. `.xlsx` es un formato abierto (ECMA-376, ISO/IEC 29500), pero las librerías .NET que lo manejan tienen licencias y capacidades distintas.
+
+**Decisión**:
+- **EPPlus 8** para leer y escribir `.xlsx`, y `.csv` como segundo formato para mover datos sin fórmulas ni gráficas.
+- Los dos llevan lo mismo: el total de cada subcategoría en cada mes. Por eso comparten commands, emparejamiento, comparación y guardado.
+- Lo que cambia con el formato es una **estrategia** (Strategy), con una interfaz por paso: `ITransactionFileWriter` (escribir) e `ITransactionFileReader` (leer). Ninguna expone tipos de EPPlus.
+- Cada estrategia declara su `Format`. El handler recibe `IEnumerable<T>` y elige la que coincide. Detalle en `docs/06-import-export.md` §9.
+
+**Validación**: prueba desechable del 2026-12-30 con EPPlus 8.7.4 en .NET 8. Leyó correctamente un libro real de 8 años y generó otro con fórmulas y 9 gráficas que Excel abrió sin reparaciones.
+
+**Consecuencias**:
+- (+) Fórmulas, formato y gráficas con una sola librería.
+- (+) El CSV no depende de ella: si hubiera que retirar EPPlus, los datos seguirían entrando y saliendo.
+- (+) Añadir un formato es un valor en `FileFormat` y sus clases; ni los handlers ni el registro de dependencias se tocan.
+- (+) Una sola forma de comparar y de resolver conflictos, sea cual sea el formato.
+- (-) El CSV no sirve como copia de los movimientos: no lleva fecha exacta, descripción ni moneda original.
+- (-) `IEnumerable<T>` crea todas las estrategias aunque se use una. Son ligeras y sin estado, así que no importa.
+- (-) Licencia **Polyform Noncommercial**: [gratuita para uso personal y no comercial](https://github.com/EPPlusSoftware/EPPlus/wiki/License-change). Si el proyecto pasara a ser comercial habría que comprarla o cambiar de librería.
+- (-) EPPlus escribe en los comentarios de cada libro que genera el nombre con el que se declara la licencia. Se usará el del proyecto, nunca el de una persona.
+
+**Alternativas descartadas**:
+- ClosedXML: licencia más abierta, pero [no permite crear gráficas](https://github.com/ClosedXML/ClosedXML/issues/50).
+- Open XML SDK a mano: sin restricciones de licencia, pero cada gráfica son cientos de líneas de XML que mantener.
+- Solo CSV: no cubre las fórmulas ni la hoja de gráficas, que son un requisito.
+- CSV con una fila por transacción: guarda más detalle, pero obliga a comparar y a resolver conflictos de dos maneras. Si hiciera falta, sería un formato más, solo de exportación.
+- Importar una transacción por cada sumando de la fórmula: inventa movimientos sin fecha ni descripción y no permite saber cuál cambió.
+- Un `IImportService` y un `IExportService` completos por formato: cada uno repetiría estados, emparejamiento y guardado.
+- Elegir la estrategia con `IIndex<K,V>`: es un tipo de Autofac y ataría `Application` al contenedor. Ocultarlo tras una interfaz propia lo evita, pero añade una clase y un registro con clave sin ganar nada.
+
+---
+
+## ADR-011: Importar y exportar dentro de Finance, en línea y listo para segundo plano
+
+**Fecha**: 2026-12-31
+**Estado**: Aceptado
+
+**Contexto**: Importar crea `Transaction` y `SubCategory`, los dos agregados de Finance. Los tests de arquitectura prohíben que un módulo de negocio dependa de otro. Son procesos que encajarían en un servicio en segundo plano, pero esa infraestructura no existe todavía.
+
+**Decisión**:
+- La funcionalidad vive en el módulo **Finance**. Lo que no es de finanzas (`IFileStorage`) va a SharedKernel.
+- Cada importación y exportación es un agregado con su propio estado (`Draft`, `Pending`, `Processing`, `Completed`, `Failed`) y su configuración persistida.
+- Los commands de proceso solo reciben `IdUser` e `IdImport` o `IdExport`. Hoy los envía el endpoint; en el futuro, un servicio de escucha.
+
+**Consecuencias**:
+- (+) Subcategorías y transacciones se guardan en una única transacción de BD, sin eventos entre módulos.
+- (+) Pasar a segundo plano solo cambia quién envía el command; ni los handlers ni el frontend se tocan.
+- (+) Guardar la configuración permite proponerla en la siguiente importación.
+- (-) Finance crece. Si Investments necesitara exportar, habría que extraer la parte común.
+- (-) Mientras sea en línea, un fichero grande ocupa la petición HTTP hasta terminar.
+
+**Alternativas descartadas**:
+- Módulo `ImportExport` propio: tendría que duplicar los contratos de Finance o escribir en él por eventos, y perdería la atomicidad.
+- Montar ya una cola y un servicio en segundo plano: infraestructura que el volumen actual no justifica (YAGNI).
+
+---
+
 *Añadir nuevas decisiones al final del documento siguiendo el mismo formato.*

@@ -93,3 +93,6 @@ coverage/
 *.bak
 *.tmp
 *.temp
+
+# ---- Datos personales (ejemplos reales de importación, nunca al repo) ----
+docs/import_examples/

@@ -35,6 +35,11 @@ Desarrollo de una aplicación financiera personal como Trabajo de Fin de Máster
 - CRUD de gastos e ingresos con categorías
 - Gráficas mensuales y filtros por periodo/categoría
 - Balance y evolución temporal
+- Categoría **Extras** para gastos puntuales: no suma en el total mensual, pero sí resta en la capacidad de ahorro *(en diseño)*
+- **Importación** desde Excel (`.xlsx`) y `.csv` con un wizard: confirmar hojas y columnas, emparejar subcategorías y revisar antes de guardar *(en diseño)*
+- **Exportación** a Excel, con fórmulas y gráficas, y a `.csv`, con historial de descargas *(en diseño)*
+
+> Reglas y formatos de la importación y exportación: `docs/06-import-export.md`.
 
 ### Inversiones
 - Gestión de cartera de acciones
@@ -73,6 +78,8 @@ Por detrás compartiría la capa de IA: LLM de Azure para indexar/buscar en el R
 | MCP | Python (futuro) | MCP integrado consumible por LLM de pago; antes se planteó como widget TypeScript para ChatGPT |
 | Autenticación | JWT propio sencillo | Es un demostrador, no necesita OAuth complejo |
 | Comunicación | HTTP directo | Simplicidad, sin message broker |
+| Ficheros | Azure Blob (Azurite en local) | Mismo código en local y en Azure (ADR-009) |
+| Excel | EPPlus, más CSV como alternativa | Fórmulas y gráficas; gratuito para uso personal (ADR-010) |
 | K8s | Solo local (minikube/kind) | Demostración, no producción |
 
 ## Datos de Demo

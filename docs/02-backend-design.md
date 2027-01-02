@@ -179,9 +179,17 @@ public enum MainCategory
     // Expense
     EssentialExpenses = 1, Investment = 2, Savings = 3, Donations = 4,
     Luxuries = 5, Education = 6, Amortizations = 7,
+    Extras = 8,   // en diseño (spec 013): gastos puntuales
     // Income
     Salary = 10, Rentals = 11, Dividends = 12, Other = 13
 }
+```
+
+**Total mensual** (spec 013): suman `EssentialExpenses`, `Donations`, `Luxuries` y `Education`. Quedan fuera `Extras`, `Investment`, `Amortizations` y `Savings`, que sí restan en la capacidad de ahorro. La regla vive en el dominio, en un único sitio. Detalle en `docs/06-import-export.md` §2.
+
+**ProcessStatus** (SMALLINT en BD — en diseño, spec 014). Estado del **proceso** de una importación o exportación; es independiente de `EntityStatus`, que sigue indicando el borrado lógico:
+```csharp
+public enum ProcessStatus : short { Draft = 1, Pending = 2, Processing = 3, Completed = 4, Failed = 5 }
 ```
 
 **Currency** (CHAR(3) en BD — se persiste el nombre ISO 4217 alpha-3 vía `ValueConverter<Currency,string>`):
@@ -250,7 +258,8 @@ Subcategorías predefinidas (ejemplos):
 | Type | SMALLINT | NOT NULL (enum TransactionType: Income=0, Expense=1) |
 | IdMainCategory | INT | NOT NULL (enum MainCategory) |
 | IdSubCategory | INT | FK → SubCategories ON DELETE SET NULL, NULL |
-| Description | VARCHAR(500) | NULL |
+| Description | VARCHAR(255) | NULL |
+| IdImport | INT | FK → Imports ON DELETE SET NULL, NULL — importación que la creó; NULL = creada a mano (en diseño, spec 016) |
 | TransactionDate | DATE | NOT NULL |
 | OriginalAmount | DECIMAL(18,2) | NOT NULL, > 0 (importe en moneda original) |
 | OriginalCurrency | CHAR(3) | NOT NULL (enum Currency — snapshot) |
@@ -263,6 +272,55 @@ Subcategorías predefinidas (ejemplos):
 | UpdatedAt | DATETIME | NULL |
 | | | INDEX `(IdUser, TransactionDate)` para consultas paginadas y gráficas |
 | | | _Las 6 columnas de importe/moneda son el VO `MoneyConversion` (EF owned type): `Original` (OriginalAmount+OriginalCurrency) + `Rate` + `Base` (BaseAmount+BaseCurrency) + `RateDate`. Se calculan en `Transaction.Create()` — el dominio recibe el `Rate` ya resuelto desde Application._ |
+
+#### Imports (en diseño, spec 016)
+| Campo | Tipo | Restricciones |
+|-------|------|--------------|
+| IdImport | INT | PK, AUTO_INCREMENT |
+| IdUser | INT | FK → Users ON DELETE CASCADE, NOT NULL |
+| FileName | VARCHAR(255) | NOT NULL (nombre original, solo informativo) |
+| StorageKey | VARCHAR(100) | NULL (clave en `IFileStorage`; NULL cuando el fichero se borra) |
+| Format | SMALLINT | NOT NULL (enum FileFormat: Xlsx=1, Csv=2) |
+| ProcessStatus | SMALLINT | NOT NULL, DEFAULT 1 (enum ProcessStatus) |
+| Configuration | JSON | NULL — lo que el usuario confirmó en esta importación: hojas, columnas, meses, destino de cada fila (o descartada) y conflictos resueltos. Se lee entero, nunca se consulta por campos. Estructura en `docs/06-import-export.md` §8 |
+| CreatedCount, ReplacedCount, UnchangedCount, ConflictCount | INT | NOT NULL, DEFAULT 0 (resumen del resultado) |
+| Error | VARCHAR(500) | NULL (motivo del fallo, apto para mostrar) |
+| IdStatus | SMALLINT | NOT NULL, DEFAULT 2 (enum EntityStatus) |
+| CreatedAt | DATETIME | NOT NULL |
+| UpdatedAt | DATETIME | NULL |
+| ProcessedAt | DATETIME | NULL |
+
+#### Exports (en diseño, spec 015)
+| Campo | Tipo | Restricciones |
+|-------|------|--------------|
+| IdExport | INT | PK, AUTO_INCREMENT |
+| IdUser | INT | FK → Users ON DELETE CASCADE, NOT NULL |
+| FileName | VARCHAR(255) | NOT NULL |
+| StorageKey | VARCHAR(100) | NULL (hasta completarse, o si el fichero se borra) |
+| Format | SMALLINT | NOT NULL (enum FileFormat) |
+| Years | JSON | NOT NULL (años exportados) |
+| ProcessStatus | SMALLINT | NOT NULL, DEFAULT 2 (enum ProcessStatus) |
+| Error | VARCHAR(500) | NULL |
+| IdStatus | SMALLINT | NOT NULL, DEFAULT 2 (enum EntityStatus) |
+| CreatedAt | DATETIME | NOT NULL |
+| UpdatedAt | DATETIME | NULL |
+| ProcessedAt | DATETIME | NULL |
+
+#### ImportMappings (en diseño, spec 016)
+
+Tabla de conversiones por usuario: recuerda a qué subcategoría va cada nombre del fichero, para proponerlo la próxima vez. Solo guarda lo que el usuario decidió, corrigió o asignó por bloque, y se escribe al procesar, en la misma transacción de BD que las subcategorías nuevas. La repetición con `Imports.Configuration` es deliberada: esta tabla es la memoria que propone; la configuración, lo que se ejecuta.
+
+| Campo | Tipo | Restricciones |
+|-------|------|--------------|
+| IdImportMapping | INT | PK, AUTO_INCREMENT |
+| IdUser | INT | FK → Users ON DELETE CASCADE, NOT NULL |
+| Type | SMALLINT | NOT NULL (enum TransactionType) — sección del fichero; Gasto si no las separa |
+| SourceName | VARCHAR(100) | NOT NULL (nombre normalizado: sin mayúsculas, acentos ni espacios sobrantes) |
+| IdSubCategory | INT | FK → SubCategories ON DELETE CASCADE, NOT NULL |
+| IdStatus | SMALLINT | NOT NULL, DEFAULT 2 (enum EntityStatus) |
+| CreatedAt | DATETIME | NOT NULL |
+| UpdatedAt | DATETIME | NULL |
+| | | UNIQUE(IdUser, Type, SourceName) |
 
 #### Companies
 | Campo | Tipo | Restricciones |
@@ -410,6 +468,11 @@ Para decidir si una entidad es hija de un AR o un AR independiente se aplica:
 | **Portfolio** | Holding | `IPortfolioRepository` |
 | **Company** | Valuation | `ICompanyRepository` |
 | **RagDocument** | _(ninguna)_ | `IRagDocumentRepository` |
+| **Import** _(en diseño)_ | _(ninguna)_ | `IImportRepository` |
+| **Export** _(en diseño)_ | _(ninguna)_ | `IExportRepository` |
+| **ImportMapping** _(en diseño)_ | _(ninguna)_ | `IImportMappingRepository` |
+
+Los tres agregados nuevos pertenecen al módulo **Finance** (ADR-011).
 
 **Justificación del cambio (ADR):**
 - **SubCategory** permanece como hija de User: colección pequeña (~20-50), invariante de unicidad de nombre por usuario+MainCategory, sin sentido fuera del usuario.
@@ -649,6 +712,28 @@ public class PortfolioProfile : Profile
 | POST | /api/v1/categories/sub | Crear subcategoría personalizada — EF Core | ✅ Plan 022 |
 | DELETE | /api/v1/categories/sub/{id} | Borrado lógico de subcategoría — EF Core | ✅ Plan 022 |
 
+### Imports (en diseño, spec 016)
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| POST | /api/v1/imports | Subir fichero (`multipart/form-data`) y analizarlo → `IdImport`, hojas con sus columnas detectadas y filas con su emparejamiento |
+| GET | /api/v1/imports | Historial paginado — Dapper |
+| GET | /api/v1/imports/{id} | Estado, análisis, configuración y resultado |
+| PUT | /api/v1/imports/{id}/configuration | Guardar hojas, columnas, meses, destino de cada fila (o descartada) y conflictos resueltos. Si cambian las hojas o las columnas, se vuelve a leer el fichero — EF Core |
+| GET | /api/v1/imports/{id}/preview | Qué se creará, sustituirá, quedará igual o entra en conflicto. No escribe nada |
+| POST | /api/v1/imports/{id}/process | Ejecutar (o reintentar) la importación — EF Core |
+| DELETE | /api/v1/imports/{id} | Borrado lógico y borrado físico del fichero; conserva las transacciones |
+
+### Exports (en diseño, spec 015)
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| POST | /api/v1/exports | Generar `{ format, years[] }` → `IdExport` y estado |
+| GET | /api/v1/exports | Historial paginado — Dapper |
+| GET | /api/v1/exports/{id} | Estado |
+| GET | /api/v1/exports/{id}/file | Descargar a través de la API, que lee del almacén con su credencial. Devuelve el fichero, **no** el envelope; los errores sí van en envelope. `404` si no existe, es de otro usuario o no está completada |
+| DELETE | /api/v1/exports/{id} | Borrado lógico y borrado físico del fichero |
+
+> Errores propios: `400 UNSUPPORTED_FILE` (no es un `.xlsx` o `.csv` válido), `400 WORKBOOK_NOT_RECOGNIZED` (ninguna hoja con datos, o un `.csv` sin la cabecera esperada), `413 FILE_TOO_LARGE`, `409 IMPORT_NOT_READY` (procesar sin configurar o ya en curso) y `404 ENTITY_NOT_FOUND` (inexistente o de otro usuario). Reglas de negocio en `docs/06-import-export.md`.
+
 ### Companies
 | Método | Ruta | Descripción |
 |--------|------|-------------|
@@ -835,6 +920,8 @@ Backend.sln
 - Autofac
 - Isopoh.Cryptography.Argon2
 - Dapper
+- EPPlus _(en diseño, ADR-010; licencia no comercial)_
+- Azure.Storage.Blobs _(en diseño, ADR-009)_
 
 ### BigSchool.WebApi
 - Autofac.Extensions.DependencyInjection
