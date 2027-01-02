@@ -1597,4 +1597,35 @@ mensual pero dentro de la capacidad de ahorro. Segunda tarea del plan 027 (spec 
 **Plan 027 completo: 3/3 tareas.**
 
 **Siguiente paso:**
-- [ ] Spec 014 — Base común de importación y exportación.
+- [x] Spec 014 — Base común de importación y exportación.
+
+---
+
+## 2027-01-02 — Base de importación y exportación: spec 014 y plan 028
+
+### Fase: Diseño
+
+**Módulo**: backend (SharedKernel + Finance) + infra
+
+**Contexto**: exportar e importar comparten el almacén de ficheros, los estados del proceso y la forma de elegir
+el formato. Se construyen antes para que las specs 015 y 016 solo se ocupen de su proceso.
+
+**Actividades realizadas:**
+- Spec `014-2027-01-02-base-import-export-design.md` y plan `028-2027-01-02-base-import-export.md`, en 3 tareas.
+- Código del plan probado en una copia aislada, contra un Azurite real.
+
+**Decisiones / Problemas encontrados:**
+- **Solo en local de momento**: el script de Azure se escribe, pero no se ejecuta, porque la cuenta tiene un coste.
+- Azurite solo se publica en `127.0.0.1`: su clave es pública y los libros tienen datos económicos.
+- La última versión del SDK de Azure no compila con el backend: exige `Microsoft.Extensions` 10. Se fija la
+  12.27.0, la más reciente compatible.
+- Con la configuración por defecto, un almacén caído tarda 37 s en dar error. Con reintentos acotados, unos 8 s.
+- `GetInvestmentsSummaryTests`, anterior, consulta la API real de tipos de cambio: si no responde, la suite pasa
+  igual, pero tarda más. Queda anotado para arreglarlo aparte.
+
+**Resultado / Estado:**
+- Spec aprobada y plan listo para implementar. Sin cambios de código.
+- En la copia: Domain 97, Application 125, Architecture 10 e Integration 155 tests en verde.
+
+**Siguiente paso:**
+- [ ] Task 1 — Almacén de ficheros y Azurite (Plan 028).
