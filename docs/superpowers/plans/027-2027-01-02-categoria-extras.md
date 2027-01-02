@@ -669,7 +669,7 @@ El PR avisa de que **no se debe desplegar sin la Task 3**: el formulario ofrecer
 
 ## Task 3: Extras en el frontend
 
-- [ ] **Step 1: Crear la rama**
+- [x] **Step 1: Crear la rama**
 
 ```bash
 git checkout develop && git pull && git checkout -b feature/027-extras-task3
@@ -677,7 +677,7 @@ git checkout develop && git pull && git checkout -b feature/027-extras-task3
 
 Comprueba que `MainCategory.cs` ya tiene `Extras = 8`. Si no, la Task 2 no está mergeada: para.
 
-- [ ] **Step 2: Escribir los tests**
+- [x] **Step 2: Escribir los tests**
 
 Crear `src/frontend-web/tests/unit/categoriesByType.test.ts`:
 
@@ -753,13 +753,13 @@ describe('CATEGORIES_BY_TYPE', () => {
      const { success, error } = transactionSchema.safeParse({ ...valid, amount: 0 })
 ```
 
-- [ ] **Step 3: Verificar que fallan**
+- [x] **Step 3: Verificar que fallan**
 
 Run: `npm run test -- categoriesByType transactionService useMonthlySeries transactionSchema`
 Expected: 4 FAIL, uno por fichero, y 31 PASS. «reparte todas las categorías…» ya pasa: falla solo si alguien añade
 una categoría a `MAIN_CATEGORIES` y se olvida de clasificarla.
 
-- [ ] **Step 4: Añadir Extras a las cuatro listas**
+- [x] **Step 4: Añadir Extras a las cuatro listas**
 
 Solo `labels.ts` avisa en compilación si falta (es un `Record<MainCategory, string>`). En `categoriesByType.ts` y
 `transactionService.ts` el olvido no da error: la categoría desaparece de las gráficas o se muestra como «Otros».
@@ -830,7 +830,7 @@ Solo `labels.ts` avisa en compilación si falta (es un `Record<MainCategory, str
  export function useMonthlySeries(
 ```
 
-- [ ] **Step 5: Verificar que pasan y hacer commit**
+- [x] **Step 5: Verificar que pasan y hacer commit**
 
 Run: `npm run typecheck` y `npm run test -- categoriesByType transactionService useMonthlySeries transactionSchema`
 Expected: sin errores de tipos y PASS (35 tests).
@@ -840,7 +840,7 @@ git add src/frontend-web
 git commit -m "feat: añadir la categoría Extras al frontend"
 ```
 
-- [ ] **Step 6: Actualizar los documentos**
+- [x] **Step 6: Actualizar los documentos**
 
 `docs/00-vision.md`:
 
@@ -866,7 +866,7 @@ git commit -m "feat: añadir la categoría Extras al frontend"
  | **015** | Exportación completa: CSV primero, después `.xlsx` con fórmulas y gráficas | 013, 014 |
 ```
 
-- [ ] **Step 7: Añadir la entrada al final de `docs/diario.md`**
+- [x] **Step 7: Añadir la entrada al final de `docs/diario.md`**
 
 ```markdown
 
@@ -898,12 +898,12 @@ git commit -m "feat: añadir la categoría Extras al frontend"
 - [ ] Spec 014 — Base común de importación y exportación.
 ```
 
-- [ ] **Step 8: Verificación completa**
+- [x] **Step 8: Verificación completa**
 
 Run: `npm run typecheck`, `npm run test` y `npm run test:e2e`
 Expected: sin errores de tipos, 307 unitarios (303 + 4) y E2E en verde. Marca las casillas.
 
-- [ ] **Step 9: Commit, push y PR a `develop`**
+- [x] **Step 9: Commit, push y PR a `develop`**
 
 ```bash
 git add docs

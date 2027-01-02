@@ -21,6 +21,10 @@ describe('transactionSchema', () => {
     expect(transactionSchema.safeParse(income).success).toBe(true)
   })
 
+  it('acepta un gasto de Extras', () => {
+    expect(transactionSchema.safeParse({ ...valid, idMainCategory: 'Extras' }).success).toBe(true)
+  })
+
   it('falla cuando amount es cero', () => {
     const { success, error } = transactionSchema.safeParse({ ...valid, amount: 0 })
     expect(success).toBe(false)

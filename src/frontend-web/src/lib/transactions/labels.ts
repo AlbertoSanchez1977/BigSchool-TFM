@@ -13,6 +13,7 @@ export const MAIN_CATEGORY_LABEL: Record<MainCategory, string> = {
   Luxuries:          'Ocio y lujo',
   Education:         'Educación',
   Amortizations:     'Amortizaciones',
+  Extras:            'Extras',
   Salary:            'Nómina',
   Rentals:           'Alquileres',
   Dividends:         'Dividendos',

@@ -382,7 +382,7 @@ Los libros contienen datos económicos personales.
 
 | Spec | Contenido | Depende de |
 |---|---|---|
-| **013** | Categoría Extras (backend y frontend) | — |
+| **013** | Categoría Extras (backend y frontend) ✅ Plan 027 | — |
 | **014** | Base común: almacén, estados del proceso y elección de la estrategia por formato (§9) | — |
 | **015** | Exportación completa: CSV primero, después `.xlsx` con fórmulas y gráficas | 013, 014 |
 | **016** | Importación, backend: detección y lectura, emparejamiento, comparación y proceso | 013, 014, 015 |

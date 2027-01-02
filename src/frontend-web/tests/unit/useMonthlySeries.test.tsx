@@ -23,13 +23,14 @@ function makeWrapper() {
 describe('useMonthlySeries', () => {
   beforeEach(() => vi.resetAllMocks())
 
-  it('pide monthly una vez por cada categoría del tipo (7 para Expense)', async () => {
+  it('pide monthly una vez por cada categoría del tipo (8 para Expense)', async () => {
     mockMonthly.mockResolvedValue([])
     renderHook(() => useMonthlySeries('Expense', 2026, { enabled: true }), { wrapper: makeWrapper() })
 
-    await waitFor(() => expect(mockMonthly).toHaveBeenCalledTimes(7))
+    await waitFor(() => expect(mockMonthly).toHaveBeenCalledTimes(8))
     expect(mockMonthly).toHaveBeenCalledWith('2023-01-01', '2026-12-31', 'Expense', 'EssentialExpenses')
     expect(mockMonthly).toHaveBeenCalledWith('2023-01-01', '2026-12-31', 'Expense', 'Amortizations')
+    expect(mockMonthly).toHaveBeenCalledWith('2023-01-01', '2026-12-31', 'Expense', 'Extras')
   })
 
   it('pide monthly una vez por cada categoría del tipo (4 para Income)', async () => {

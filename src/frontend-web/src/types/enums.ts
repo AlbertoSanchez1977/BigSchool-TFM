@@ -6,11 +6,11 @@
 export type TransactionType = 'Income' | 'Expense'
 
 // MainCategory (BigSchool.Domain.Enums.MainCategory).
-// 1-7 son de gasto, 10-13 de ingreso (el valor numérico es informativo; viaja el nombre).
+// 1-8 son de gasto, 10-13 de ingreso (el valor numérico es informativo; viaja el nombre).
 // Array + tipo derivado (mismo patrón que CURRENCIES, más abajo) para usarlo en z.enum().
 export const MAIN_CATEGORIES = [
   'EssentialExpenses', 'Investment', 'Savings', 'Donations',
-  'Luxuries', 'Education', 'Amortizations',
+  'Luxuries', 'Education', 'Amortizations', 'Extras',
   'Salary', 'Rentals', 'Dividends', 'Other',
 ] as const
 export type MainCategory = (typeof MAIN_CATEGORIES)[number]
