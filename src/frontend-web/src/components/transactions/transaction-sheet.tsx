@@ -105,6 +105,14 @@ export function TransactionSheet({ open, onClose, transaction, defaultDate }: Tr
   const selectedType     = watch('type')
   const selectedCategory = watch('idMainCategory')
 
+  // Al cambiar el tipo (Income ↔ Expense) la categoría anterior deja de valer. Se hace aquí, en
+  // respuesta al usuario, y no en un useEffect: un efecto también se ejecuta al montar y pisaría
+  // la categoría de la transacción que se está editando.
+  function resetCategoryFor(type: TransactionType) {
+    setValue('idMainCategory', type === 'Income' ? 'Salary' : 'EssentialExpenses')
+    setValue('idSubCategory', null)
+  }
+
   // Resetear formulario cada vez que se abre el modal o cambia la transacción a editar.
   useEffect(() => {
     if (open) {
@@ -129,17 +137,6 @@ export function TransactionSheet({ open, onClose, transaction, defaultDate }: Tr
       setConfirmingDelete(false)
     }
   }, [open, transaction, reset, defaultCurrency, defaultDate])
-
-  // Al cambiar el tipo (Income ↔ Expense), resetear la categoría a su valor por defecto
-  // para evitar que quede activa una categoría del tipo contrario.
-  useEffect(() => {
-    const defaults: Record<string, MainCategory> = {
-      Expense: 'EssentialExpenses',
-      Income:  'Salary',
-    }
-    setValue('idMainCategory', defaults[selectedType] as MainCategory)
-    setValue('idSubCategory', null)
-  }, [selectedType, setValue])
 
   // Categorías filtradas por tipo: Income → idMainCategory >= 10; Expense → < 10.
   const filteredCategories = categories.filter((c) =>
@@ -215,7 +212,14 @@ export function TransactionSheet({ open, onClose, transaction, defaultDate }: Tr
               control={form.control}
               name="type"
               render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange} modal={false}>
+                <Select
+                  value={field.value}
+                  onValueChange={(v) => {
+                    field.onChange(v)
+                    resetCategoryFor(v as TransactionType)
+                  }}
+                  modal={false}
+                >
                   <SelectTrigger id="type" className="w-full" data-testid="select-type">
                     <SelectValue>
                       {(v: TransactionType) => TRANSACTION_TYPE_LABEL[v]}
