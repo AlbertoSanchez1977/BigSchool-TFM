@@ -25,6 +25,18 @@ public class SubCategoriesCrudTests : TransactionEndpointTestBase
     }
 
     [Fact]
+    public async Task PostSub_InExtras_CreatesIt()
+    {
+        var (userId, email) = await SeedUserAsync();
+        var client = AuthenticatedClient(userId, email);
+        var resp = await client.PostAsJsonAsync("/api/v1/categories/sub", new { mainCategory = "Extras", name = "Muebles" });
+        resp.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        (await CountAsync($"SELECT COUNT(*) FROM SubCategories WHERE IdUser={userId} AND Name='Muebles' AND IdMainCategory=8"))
+            .Should().Be(1);
+    }
+
+    [Fact]
     public async Task PostSub_DuplicateOfGlobal_Returns409()
     {
         var (userId, email) = await SeedUserAsync();
