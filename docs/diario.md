@@ -1538,4 +1538,33 @@ metido gastos puntuales en el total mensual.
 - `typecheck` limpio, 303 tests unitarios y 11 E2E en verde.
 
 **Siguiente paso:**
-- [ ] Task 2 — Extras en el backend (Plan 027).
+- [x] Task 2 — Extras en el backend (Plan 027).
+
+---
+
+## 2027-01-02 — Backend: Task 2 — Categoría Extras (Plan 027)
+
+### Fase: Implementación
+
+**Módulo**: backend (Finance)
+
+**Contexto**: los gastos puntuales (obras, muebles, notaría…) necesitan una categoría propia, fuera del total
+mensual pero dentro de la capacidad de ahorro. Segunda tarea del plan 027 (spec 013).
+
+**Actividades realizadas:**
+- `MainCategory.Extras = 8` y la regla `CountsInMonthlyTotal()` en el dominio.
+- Tests de integración de Extras en categorías, alta, subcategorías, agregado por categoría y resumen.
+- `GET /categories` estrena fichero de tests propio.
+- Documentos `02` y `06` y la colección de peticiones, actualizados.
+
+**Decisiones / Problemas encontrados:**
+- Sin migración: la categoría es un `INT` y nace sin subcategorías predefinidas.
+- Un test recorre el enum y obliga a clasificar cualquier categoría futura.
+- Desviación del plan: esperaba 296 tests de integración (290 + 6) y son 148 (142 + 6). El punto de partida
+  era 142, que son todos los casos declarados en el código, sin ninguno omitido.
+
+**Resultado / Estado:**
+- Domain 91, Application 119, Architecture 10 e Integration 148 tests en verde.
+
+**Siguiente paso:**
+- [ ] Task 3 — Extras en el frontend (Plan 027).

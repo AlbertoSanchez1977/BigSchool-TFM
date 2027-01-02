@@ -300,7 +300,7 @@ El cuerpo del PR lleva Resumen, Verificación (qué se ejecutó y su resultado) 
 
 ## Task 2: Extras en el backend
 
-- [ ] **Step 1: Crear la rama**
+- [x] **Step 1: Crear la rama**
 
 ```bash
 git checkout develop && git pull && git checkout -b feature/027-extras-task2
@@ -311,7 +311,7 @@ Expected: todo en verde, con Docker en marcha.
 
 ### 2A. Dominio
 
-- [ ] **Step 2: Escribir el test de la regla**
+- [x] **Step 2: Escribir el test de la regla**
 
 Crear `src/backend/tests/BigSchool.Domain.Tests/Enums/Finance/MainCategoryExtensionsTests.cs`:
 
@@ -354,12 +354,12 @@ public class MainCategoryExtensionsTests
 }
 ```
 
-- [ ] **Step 3: Verificar que falla**
+- [x] **Step 3: Verificar que falla**
 
 Run: `dotnet test tests/BigSchool.Domain.Tests`
 Expected: no compila, porque no existen `MainCategory.Extras` ni `CountsInMonthlyTotal`.
 
-- [ ] **Step 4: Añadir la categoría y la regla**
+- [x] **Step 4: Añadir la categoría y la regla**
 
 `src/backend/src/BigSchool.Domain/Finance/Enums/MainCategory.cs`:
 
@@ -389,7 +389,7 @@ public static class MainCategoryExtensions
 
 `CountsInMonthlyTotal` aún no tiene quien la llame fuera de los tests. Es intencionado: la usará la spec 015.
 
-- [ ] **Step 5: Verificar que pasa y hacer commit**
+- [x] **Step 5: Verificar que pasa y hacer commit**
 
 Run: `dotnet test tests/BigSchool.Domain.Tests`
 Expected: PASS (91 tests: 87 + 4).
@@ -404,7 +404,7 @@ git commit -m "feat: añadir la categoría Extras al dominio"
 Los endpoints no cambian: recorren el enum o agrupan por su valor. Estos tests lo demuestran, así que pasan desde
 el principio. Si alguno falla, hay algo que la spec no previó: para y avisa.
 
-- [ ] **Step 6: Crear `src/backend/tests/BigSchool.Integration.Tests/Finance/GetCategoriesTests.cs`**
+- [x] **Step 6: Crear `src/backend/tests/BigSchool.Integration.Tests/Finance/GetCategoriesTests.cs`**
 
 ```csharp
 using System.Net;
@@ -448,7 +448,7 @@ public class GetCategoriesTests : TransactionEndpointTestBase
 }
 ```
 
-- [ ] **Step 7: Añadir un test de Extras a los cuatro ficheros existentes** (misma carpeta)
+- [x] **Step 7: Añadir un test de Extras a los cuatro ficheros existentes** (misma carpeta)
 
 `PostTransactionTests.cs`:
 
@@ -553,7 +553,7 @@ public class GetCategoriesTests : TransactionEndpointTestBase
      public async Task Summary_WithoutToken_Returns401()
 ```
 
-- [ ] **Step 8: Verificar y hacer commit**
+- [x] **Step 8: Verificar y hacer commit**
 
 Run: `dotnet test tests/BigSchool.Integration.Tests --filter "FullyQualifiedName~Integration.Tests.Finance"`
 Expected: PASS. Es la primera vez que se ejecutan estos 6 tests.
@@ -565,7 +565,7 @@ git commit -m "test: cubrir la categoría Extras en los endpoints de Finance"
 
 ### 2C. Documentación y cierre
 
-- [ ] **Step 9: Actualizar los documentos de arquitectura**
+- [x] **Step 9: Actualizar los documentos de arquitectura**
 
 `docs/02-backend-design.md` (tres cambios):
 
@@ -615,7 +615,7 @@ git commit -m "test: cubrir la categoría Extras en los endpoints de Finance"
  Content-Type: application/json
 ```
 
-- [ ] **Step 10: Añadir la entrada al final de `docs/diario.md`**
+- [x] **Step 10: Añadir la entrada al final de `docs/diario.md`**
 
 ```markdown
 
@@ -647,12 +647,12 @@ mensual pero dentro de la capacidad de ahorro. Segunda tarea del plan 027 (spec 
 - [ ] Task 3 — Extras en el frontend (Plan 027).
 ```
 
-- [ ] **Step 11: Verificación completa**
+- [x] **Step 11: Verificación completa**
 
 Run: `dotnet test`
 Expected: Domain 91, Application 119, Architecture 10 e Integration 296 (290 + 6), en verde. Marca las casillas.
 
-- [ ] **Step 12: Commit, push y PR a `develop`**
+- [x] **Step 12: Commit, push y PR a `develop`**
 
 ```bash
 git add docs

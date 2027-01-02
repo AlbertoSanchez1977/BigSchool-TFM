@@ -179,13 +179,13 @@ public enum MainCategory
     // Expense
     EssentialExpenses = 1, Investment = 2, Savings = 3, Donations = 4,
     Luxuries = 5, Education = 6, Amortizations = 7,
-    Extras = 8,   // en diseño (spec 013): gastos puntuales
+    Extras = 8,   // gastos puntuales (spec 013)
     // Income
     Salary = 10, Rentals = 11, Dividends = 12, Other = 13
 }
 ```
 
-**Total mensual** (spec 013): suman `EssentialExpenses`, `Donations`, `Luxuries` y `Education`. Quedan fuera `Extras`, `Investment`, `Amortizations` y `Savings`, que sí restan en la capacidad de ahorro. La regla vive en el dominio, en un único sitio. Detalle en `docs/06-import-export.md` §2.
+**Total mensual** (spec 013): suman `EssentialExpenses`, `Donations`, `Luxuries` y `Education`. Quedan fuera `Extras`, `Investment`, `Amortizations` y `Savings`, que sí restan en la capacidad de ahorro. La regla vive en `MainCategoryExtensions.CountsInMonthlyTotal()`. Detalle en `docs/06-import-export.md` §2.
 
 **ProcessStatus** (SMALLINT en BD — en diseño, spec 014). Estado del **proceso** de una importación o exportación; es independiente de `EntityStatus`, que sigue indicando el borrado lógico:
 ```csharp
@@ -246,6 +246,7 @@ Subcategorías predefinidas (ejemplos):
 - Ahorro → Cuenta ahorro, Depósitos
 - Lujos → Restaurantes, Ocio, Viajes, Ropa, Tecnología
 - Educación → Cursos, Libros, Máster
+- Extras → ninguna: las crea el usuario
 - Nómina → Empresa principal
 - Alquileres → Vivienda, Local, Garaje
 - Dividendos → Acciones nacionales, Acciones internacionales
