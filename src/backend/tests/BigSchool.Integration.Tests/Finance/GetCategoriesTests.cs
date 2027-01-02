@@ -27,7 +27,11 @@ public class GetCategoriesTests : TransactionEndpointTestBase
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var categories = (await response.Content.ReadFromJsonAsync<ApiEnvelope<List<CategoryResponse>>>())!.Data!;
-        categories.Select(c => c.IdMainCategory).Should().Equal(1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13);
+        categories.Select(c => c.IdMainCategory).Should().Equal(
+            (int)MainCategory.EssentialExpenses, (int)MainCategory.Investment, (int)MainCategory.Savings,
+            (int)MainCategory.Donations, (int)MainCategory.Luxuries, (int)MainCategory.Education,
+            (int)MainCategory.Amortizations, (int)MainCategory.Extras, (int)MainCategory.Salary,
+            (int)MainCategory.Rentals, (int)MainCategory.Dividends, (int)MainCategory.Other);
 
         var extras = categories.Single(c => c.IdMainCategory == (int)MainCategory.Extras);
         extras.Name.Should().Be("Extras");
