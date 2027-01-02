@@ -25,6 +25,7 @@ const CATEGORY_MAP: Record<number, MainCategory> = {
   5:  'Luxuries',
   6:  'Education',
   7:  'Amortizations',
+  8:  'Extras',
   10: 'Salary',
   11: 'Rentals',
   12: 'Dividends',

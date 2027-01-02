@@ -128,6 +128,17 @@ describe('transactionService.list', () => {
     expect(result.items[0].idMainCategory).toBe('EssentialExpenses')
   })
 
+  it('mapea idMainCategory numérico 8 → "Extras"', async () => {
+    mockGetWithMeta.mockResolvedValue({
+      data: [makeRawItem({ idMainCategory: 8, type: 1 })],
+      meta: defaultMeta,
+    })
+
+    const result = await transactionService.list({})
+
+    expect(result.items[0].idMainCategory).toBe('Extras')
+  })
+
   it('devuelve el meta de paginación correctamente', async () => {
     const meta = { page: 2, pageSize: 10, totalCount: 35, totalPages: 4 }
     mockGetWithMeta.mockResolvedValue({ data: [], meta })

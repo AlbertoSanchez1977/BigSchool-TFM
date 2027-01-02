@@ -19,7 +19,7 @@ export interface UseMonthlySeriesResult {
 }
 
 // Gráfica B: serie mensual apilada por categoría, filtrada solo por Tipo (Gastos/Ingresos).
-// Una llamada a `monthly` por cada MainCategory del tipo (7 gasto / 4 ingreso), sobre la
+// Una llamada a `monthly` por cada MainCategory del tipo (8 gasto / 4 ingreso), sobre la
 // misma ventana de 4 años que la Gráfica A.
 export function useMonthlySeries(
   type: TransactionType,
