@@ -10,6 +10,7 @@ public enum MainCategory
     Luxuries = 5,
     Education = 6,
     Amortizations = 7,
+    Extras = 8,
 
     // Income
     Salary = 10,
